@@ -1,0 +1,50 @@
+import { SpendingChart } from '../components/SpendingChart';
+import { TransactionRow } from '../components/TransactionRow';
+import { byCategory, money, monthName, total, type MonthView } from '../summary';
+
+type Props = { view: MonthView; empty: boolean; onOpen: (id: string) => void; onImport: () => void; onCategory: (category: string) => void };
+
+export function Home({ view, empty, onOpen, onImport, onCategory }: Props) {
+  if (empty) {
+    return (
+      <section>
+        <h2>No transactions yet</h2>
+        <p>Import a CSV from TD or Neo and your spending shows up here.</p>
+        <button className="btn" onClick={onImport}>Import a CSV</button>
+      </section>
+    );
+  }
+  const categories = byCategory(view.spending);
+  return (
+    <div className="cols">
+      <section>
+        <h2>Where it went</h2>
+        {!categories.length && <p className="muted">No spending recorded this month.</p>}
+        {categories.map(([name, cents]) => (
+          <button key={name} className="cat" onClick={() => onCategory(name)}>
+            <span><b>{name}</b><span className="num">{money(cents)}</span></span>
+            <i style={{ width: `${(cents / categories[0][1]) * 100}%` }} />
+          </button>
+        ))}
+      </section>
+      <section>
+        <h2>Latest</h2>
+        {view.inMonth.slice(0, 7).map((t) => <TransactionRow key={t.id} tx={t} onOpen={onOpen} />)}
+      </section>
+    </div>
+  );
+}
+
+Home.Hero = function Hero({ view }: { view: MonthView }) {
+  const spent = total(view.spending);
+  const change = spent - total(view.previousToDate);
+  return (
+    <>
+      <div className="big num">{money(spent)}</div>
+      <p className="lead">
+        spent{view.hasPrevious && `, ${money(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than ${view.isCurrent ? 'by this point in' : 'in'} ${monthName(view.previous)}`}
+      </p>
+      <SpendingChart view={view} />
+    </>
+  );
+};

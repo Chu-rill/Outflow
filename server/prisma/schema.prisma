@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Account {
+  TD
+  NEO
+}
+
+enum Source {
+  CSV
+  NOTIFICATION
+}
+
+model Transaction {
+  id          String   @id @default(uuid()) @db.Uuid
+  account     Account
+  date        DateTime @db.Date
+  merchant    String
+  /// Positive is money out, negative is money in.
+  amountCents Int
+  source      Source
+  /// True until the purchase also shows up in a CSV from the bank.
+  pending     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+  @@index([account, amountCents])
+}
+
+/// A category the user picked for every purchase from one merchant.
+model MerchantCategory {
+  merchantKey String @id
+  category    String
+}
+
+enum NoticeStatus {
+  ADDED
+  REVIEW
+  IGNORED
+}
+
+/// Every bank notification the phone sent, kept so nothing is lost if its wording changes.
+model Notice {
+  id         String       @id @default(uuid()) @db.Uuid
+  hash       String       @unique
+  text       String
+  status     NoticeStatus
+  receivedAt DateTime
+}
