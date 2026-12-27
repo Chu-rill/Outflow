@@ -1,4 +1,4 @@
-# Spending
+# Outflow
 
 A private web app that tracks spending across cards: Apple Pay taps, bank CSVs and entries you type in. Each person has their own account.
 

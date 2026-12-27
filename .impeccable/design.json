@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T18:52:58.218055+00:00",
+  "title": "Design System: Outflow",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Paper (night)",
+        "canonical": "oklch(17.6% 0.049 266.5)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2533",
+          "#384258",
+          "#54617e",
+          "#7582a1",
+          "#99a5bf",
+          "#c1c9dc",
+          "#eaeef9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(21.7% 0.061 264.3)",
+        "tonalRamp": [
+          "#070b13",
+          "#1c2536",
+          "#34425d",
+          "#506185",
+          "#7082a8",
+          "#95a5c5",
+          "#bec9e1",
+          "#e8effc"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Ink (night)",
+        "canonical": "oklch(96.2% 0.018 272.3)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#23252a",
+          "#3f424a",
+          "#5d616c",
+          "#7e828d",
+          "#a2a5af",
+          "#c7c9d0",
+          "#edeef2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "oklch(49.1% 0.047 268.0)",
+        "tonalRamp": [
+          "#090b11",
+          "#1f2532",
+          "#394157",
+          "#56617d",
+          "#76829f",
+          "#9ba5be",
+          "#c2c9db",
+          "#eaeef9"
+        ]
+      },
+      "muted-night": {
+        "role": "neutral",
+        "displayName": "Muted Slate (night)",
+        "canonical": "oklch(75.9% 0.046 269.9)",
+        "tonalRamp": [
+          "#090b11",
+          "#202532",
+          "#3a4157",
+          "#57607c",
+          "#77829f",
+          "#9ca4be",
+          "#c2c9db",
+          "#eaeef9"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.3% 0.017 267.8)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#23252a",
+          "#3f424a",
+          "#5d616b",
+          "#7e828d",
+          "#a1a5ae",
+          "#c6c9d0",
+          "#edeef2"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Hairline (night)",
+        "canonical": "oklch(32.0% 0.077 268.0)",
+        "tonalRamp": [
+          "#070b15",
+          "#1c243a",
+          "#334064",
+          "#4e5f8d",
+          "#6e81b1",
+          "#94a4ce",
+          "#bdc9e6",
+          "#e7eeff"
+        ]
+      },
+      "ledger-navy": {
+        "role": "secondary",
+        "displayName": "Ledger Navy",
+        "canonical": "oklch(25.4% 0.086 263.2)",
+        "tonalRamp": [
+          "#060b16",
+          "#18253d",
+          "#2e4167",
+          "#476092",
+          "#6782b6",
+          "#8ea5d2",
+          "#b9caea",
+          "#e5efff"
+        ]
+      },
+      "ledger-navy-night": {
+        "role": "secondary",
+        "displayName": "Ledger Navy (night)",
+        "canonical": "oklch(24.2% 0.080 265.6)",
+        "tonalRamp": [
+          "#070b16",
+          "#1a243b",
+          "#314165",
+          "#4b608f",
+          "#6b81b3",
+          "#91a5cf",
+          "#bbc9e8",
+          "#e6efff"
+        ]
+      },
+      "signal-magenta": {
+        "role": "primary",
+        "displayName": "Signal Magenta",
+        "canonical": "oklch(53.6% 0.210 9.3)",
+        "tonalRamp": [
+          "#1f0006",
+          "#4f0018",
+          "#84002e",
+          "#b80047",
+          "#e23467",
+          "#fc708e",
+          "#ffa8b9",
+          "#ffdde5"
+        ]
+      },
+      "signal-magenta-night": {
+        "role": "primary",
+        "displayName": "Signal Magenta (night)",
+        "canonical": "oklch(70.3% 0.204 2.1)",
+        "tonalRamp": [
+          "#1e0009",
+          "#4c0021",
+          "#80003b",
+          "#b40058",
+          "#dc3978",
+          "#f7729d",
+          "#ffa9c3",
+          "#ffdeeb"
+        ]
+      },
+      "on-signal": {
+        "role": "primary",
+        "displayName": "On Signal",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "on-signal-night": {
+        "role": "primary",
+        "displayName": "On Signal (night)",
+        "canonical": "oklch(17.6% 0.049 266.5)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2533",
+          "#384258",
+          "#54617e",
+          "#7582a1",
+          "#99a5bf",
+          "#c1c9dc",
+          "#eaeef9"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "oklch(95.8% 0.010 267.4)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242528",
+          "#404246",
+          "#5f6167",
+          "#808288",
+          "#a3a5aa",
+          "#c7c9cd",
+          "#edeef1"
+        ]
+      },
+      "wash-night": {
+        "role": "neutral",
+        "displayName": "Wash (night)",
+        "canonical": "oklch(26.6% 0.078 266.8)",
+        "tonalRamp": [
+          "#070b15",
+          "#1b243b",
+          "#324164",
+          "#4d608e",
+          "#6d81b2",
+          "#93a5ce",
+          "#bcc9e7",
+          "#e7eeff"
+        ]
+      },
+      "bar-blue": {
+        "role": "secondary",
+        "displayName": "Bar Blue",
+        "canonical": "oklch(40.2% 0.134 262.2)",
+        "tonalRamp": [
+          "#030a1c",
+          "#102349",
+          "#203f7b",
+          "#355eac",
+          "#5580d2",
+          "#7fa5ea",
+          "#afcafb",
+          "#e0efff"
+        ]
+      },
+      "bar-blue-night": {
+        "role": "secondary",
+        "displayName": "Bar Blue (night)",
+        "canonical": "oklch(72.5% 0.125 264.8)",
+        "tonalRamp": [
+          "#040a1b",
+          "#142347",
+          "#263e78",
+          "#3d5da8",
+          "#5d7fcd",
+          "#85a4e6",
+          "#b3c9f8",
+          "#e2efff"
+        ]
+      },
+      "band-text": {
+        "role": "neutral",
+        "displayName": "Band Text",
+        "canonical": "oklch(88.9% 0.043 269.5)",
+        "tonalRamp": [
+          "#090b11",
+          "#202531",
+          "#3a4155",
+          "#57607a",
+          "#78829d",
+          "#9ca5bc",
+          "#c3c9da",
+          "#ebeef8"
+        ]
+      },
+      "band-ghost-line": {
+        "role": "neutral",
+        "displayName": "Ghost Line",
+        "canonical": "oklch(73.6% 0.095 267.2)",
+        "tonalRamp": [
+          "#060a18",
+          "#19243f",
+          "#2f406b",
+          "#495f97",
+          "#6980bb",
+          "#8fa4d6",
+          "#bac9ed",
+          "#e6eeff"
+        ]
+      },
+      "band-ghost-label": {
+        "role": "neutral",
+        "displayName": "Ghost Label",
+        "canonical": "oklch(83.9% 0.064 269.3)",
+        "tonalRamp": [
+          "#080b14",
+          "#1e2437",
+          "#37415e",
+          "#526086",
+          "#7381aa",
+          "#98a4c7",
+          "#bfc9e2",
+          "#e9eefc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The month total in the header band; one per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads such as \"Where it went\"."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog and sub-section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All readable text; merchant names at 600."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels; muted secondary lines at 400."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tab-bar labels and chart axis labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 4px 14px #0004",
+        "purpose": "The floating add button only."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "column-min",
+        "value": "310px"
+      },
+      {
+        "name": "container-max",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a view.",
+      "html": "<button class=\"ds-btn\">Add a transaction</button>",
+      "css": ".ds-btn{font-family:'Red Hat Text',system-ui,sans-serif;border:0;border-radius:10px;background:var(--hot,#c80d53);color:var(--on-hot,#fff);padding:10px 18px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}.ds-btn:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}.ds-btn:disabled{opacity:.4;cursor:default}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The second choice beside a primary.",
+      "html": "<button class=\"ds-btn-alt\">Import a CSV</button>",
+      "css": ".ds-btn-alt{font-family:'Red Hat Text',system-ui,sans-serif;border:0;border-radius:10px;background:var(--soft,#eef1f8);color:var(--ink,#0b1836);padding:10px 18px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}.ds-btn-alt:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Stacked label over a wash field.",
+      "html": "<label class=\"ds-label\">Merchant<input class=\"ds-input\" value=\"Tim Hortons\"></label>",
+      "css": ".ds-label{font-family:'Red Hat Text',system-ui,sans-serif;display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--ink,#0b1836)}.ds-input{font-family:'Red Hat Text',system-ui,sans-serif;width:100%;min-height:46px;border:1px solid var(--line,#dde2ee);border-radius:10px;background:var(--soft,#eef1f8);color:var(--ink,#0b1836);padding:0 14px;font-size:16px;font-weight:400}.ds-input:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-control",
+      "description": "Two-way choice; selected segment is navy.",
+      "html": "<div class=\"ds-choice\"><button aria-pressed=\"true\">Spent</button><button aria-pressed=\"false\">Refund</button></div>",
+      "css": ".ds-choice{font-family:'Red Hat Text',system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft,#eef1f8);width:260px}.ds-choice button{font:inherit;color:var(--ink,#0b1836);border:0;border-radius:9px;background:none;min-height:44px;cursor:pointer}.ds-choice [aria-pressed=true]{background:var(--band,#0b1f4b);color:#fff;font-weight:600}.ds-choice button:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Transaction Row",
+      "kind": "custom",
+      "refersTo": "transaction-row",
+      "description": "The ledger line: merchant, muted facts, tabular amount.",
+      "html": "<button class=\"ds-tx\"><span class=\"ds-grow\"><b>Tim Hortons</b><span class=\"ds-muted\">Coffee · Neo Mastercard · Unconfirmed</span></span><span class=\"ds-num\">−$5.40</span></button>",
+      "css": ".ds-tx{font-family:'Red Hat Text',system-ui,sans-serif;display:flex;align-items:center;gap:12px;width:340px;background:none;border:0;border-bottom:1px solid var(--line,#dde2ee);padding:11px 0;text-align:start;color:var(--ink,#0b1836);font-size:16px;min-height:44px;cursor:pointer}.ds-grow{flex:1;min-width:0}.ds-tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-muted{color:var(--muted,#55607c);font-size:14px}.ds-num{font-variant-numeric:tabular-nums;white-space:nowrap}.ds-tx:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Category Bar",
+      "kind": "custom",
+      "refersTo": "category-bar",
+      "description": "Ranked share of spend; top bar magenta, others bar blue.",
+      "html": "<div class=\"ds-cats\"><button class=\"ds-cat\"><span><b>Groceries</b><span class=\"ds-n\">$612.40</span></span><i style=\"width:100%\"></i></button><button class=\"ds-cat\"><span><b>Dining</b><span class=\"ds-n\">$288.15</span></span><i style=\"width:47%\"></i></button></div>",
+      "css": ".ds-cats{width:320px}.ds-cat{font-family:'Red Hat Text',system-ui,sans-serif;display:block;width:100%;background:none;border:0;padding:7px 0;text-align:start;color:var(--ink,#0b1836);font-size:16px;cursor:pointer}.ds-cat>span{display:flex;justify-content:space-between;gap:12px}.ds-cat b{font-weight:600}.ds-n{font-variant-numeric:tabular-nums}.ds-cat i{display:block;height:9px;border-radius:5px;background:var(--bar,#1d438f);margin-top:5px}.ds-cat:first-child i{background:var(--hot,#c80d53)}.ds-cat:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Month Header",
+      "kind": "custom",
+      "refersTo": "header-band",
+      "description": "Navy band with display total and annotation sentence.",
+      "html": "<header class=\"ds-band\"><div class=\"ds-months\"><button aria-label=\"Previous month\">‹</button><h1>December</h1><button aria-label=\"Next month\">›</button></div><div class=\"ds-big\">$1,842.60</div><p class=\"ds-lead\">spent, $412.08 more than by this point in November</p></header>",
+      "css": ".ds-band{font-family:'Red Hat Text',system-ui,sans-serif;background:#0b1f4b;color:#fff;padding:16px 18px 20px;width:360px}.ds-months{display:flex;align-items:center;justify-content:space-between}.ds-months h1{font-family:'Red Hat Display',system-ui,sans-serif;font-size:19px;line-height:1.1;margin:0}.ds-months button{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font-size:22px;line-height:1;cursor:pointer}.ds-months button:focus-visible{outline:3px solid #ff5b95;outline-offset:2px}.ds-big{font-family:'Red Hat Display',system-ui,sans-serif;font-size:56px;font-weight:700;line-height:1.1;margin-top:14px;font-variant-numeric:tabular-nums}.ds-lead{color:#cfdaf8;margin:4px 0 0;font-size:16px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Fixed bottom tabs; active tab magenta.",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 11l8-7 8 7v9H4zM10 20v-6h4v6\"/></svg>Home</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h16M4 18h10\"/></svg>Activity</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M5 20v-8M12 20V4M19 20v-5\"/></svg>Summary</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18v12H3zM3 10h18\"/></svg>Cards</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4\"/></svg>Settings</button></nav>",
+      "css": ".ds-nav{font-family:'Red Hat Text',system-ui,sans-serif;display:flex;justify-content:center;background:var(--bg,#fff);border-top:1px solid var(--line,#dde2ee);width:375px}.ds-nav button{flex:1;max-width:150px;border:0;background:none;color:var(--muted,#55607c);padding:8px 2px;font-size:13px;font-weight:600;min-height:44px;cursor:pointer;font-family:inherit}.ds-nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-nav [aria-current]{color:var(--hot,#c80d53)}.ds-nav button:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    },
+    {
+      "name": "Add Button",
+      "kind": "button",
+      "refersTo": "add-button",
+      "description": "Floating add action; the only shadowed element.",
+      "html": "<button class=\"ds-add\" aria-label=\"Add a transaction\">+</button>",
+      "css": ".ds-add{width:58px;height:58px;border:0;border-radius:50%;background:var(--hot,#c80d53);color:var(--on-hot,#fff);font-size:32px;line-height:1;box-shadow:0 4px 14px #0004;cursor:pointer}.ds-add:focus-visible{outline:3px solid var(--hot,#c80d53);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Ledger",
+    "overview": "Outflow is a book of record that someone has written notes in. The ledger part is the base: every purchase on one line, the merchant on the left and the amount on the right in tabular figures, separated by hairline rules, with no cards, no icons on rows and no decoration. The annotation part is what makes it worth opening: the month's total set large in the navy header, the running-total line compared against last month's ghost line, a plain sentence comparing this month with last (\"$412.08 more than by this point in November\"), and category bars ranked by size. Everything shown should either be data or say what the data means.\n\nThe density is deliberately high for a phone. Lists run tight (11–12px row padding), secondary facts are joined on one muted line (\"Groceries · Neo Mastercard · Unconfirmed\"), and the screen gives as many purchases as it can before scrolling. Insight is written as text in the interface's own plain voice, not shown as badges or scores. The interface follows the phone's light or dark setting, and the header band stays deep navy in both.\n\nThe palette has one hot colour. Magenta means \"now\" or \"act here\": the current tab, the main action, today's point on the chart, the biggest category. Everything else is navy, ink and quiet blue.",
+    "keyCharacteristics": [
+      "A deep-navy header band with the month total in large display numerals and a running-total chart.",
+      "Flat lists of hairline-ruled rows with tabular figures aligned right.",
+      "A single magenta signal colour, kept rare.",
+      "Light and dark themes defined in pairs with CSS `light-dark()`, set by the device.",
+      "Built for a phone first: a fixed bottom tab bar, a round add button, 44px minimum touch targets and safe-area padding.",
+      "No motion. State changes are instant."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Magenta means \"now\" or \"act here\" and nothing else. Use it for one main action per view, the current location, and the single most important data point. If a screen shows magenta in more than three places, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Band Rule",
+        "body": "The header band and sign-in screen stay Ledger Navy in both themes. Anything drawn on the band uses colours meant for a dark ground (white, Band Text, night magenta), whatever the device theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any number that could be compared with another (amounts, totals, counts) is set with `font-variant-numeric: tabular-nums` and never wraps (`.num`). Amounts sit at the right edge of their row.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Display Rule",
+        "body": "Red Hat Display at display size appears once per screen, for the number that answers the screen's question.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Ledger Rule",
+        "body": "Rows, panels and sections never have shadows. A new surface separates itself with a hairline border (`rule`, 1px) or a wash fill. Only an element that floats over scrolling content gets the Float shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put each fact on one line with its number right-aligned in tabular figures, and join secondary facts with \" · \" on one muted 14px line.",
+      "**Do** write insight as a plain sentence that uses the real figures (\"$412.08 more than by this point in November\"), in the band or under a section head, set in Body or Band Text.",
+      "**Do** compare against something (last month, the same point last month, the top category) whenever a total is shown. A number on its own is only half the annotation.",
+      "**Do** keep Signal Magenta for the one current or most important thing in a view, and use Bar Blue for every other quantity.",
+      "**Do** define every new colour as a `light-dark()` pair on `:root`, and check it on both Paper and the navy band.",
+      "**Do** keep every interactive element at least 44px tall and every text input at 16px text."
+    ],
+    "donts": [
+      "**Don't** add shadows to rows, panels or sections. Use a hairline or a Wash fill (The Flat Ledger Rule).",
+      "**Don't** use Signal Magenta for decoration, headings or a second competing action on the same view.",
+      "**Don't** let an amount wrap or use proportional figures.",
+      "**Don't** wrap list rows in filled or raised cards. Rows are open lines split by hairlines.",
+      "**Don't** introduce Red Hat Display at weights other than 700, or Red Hat Text beyond 400/600, without loading them.",
+      "**Don't** add icons to transaction rows or section heads. Icons are for the tab bar only."
+    ]
+  }
+}

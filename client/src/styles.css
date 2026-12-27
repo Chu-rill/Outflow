@@ -11,7 +11,8 @@
   --bar: light-dark(#1d438f, #7fa4f5);
 }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Red Hat Text', system-ui, sans-serif; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+::selection { background: color-mix(in srgb, var(--hot) 28%, transparent); }
+body { caret-color: var(--hot); margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Red Hat Text', system-ui, sans-serif; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 h1, h2, h3, p { margin: 0; }
 h1, h2, .big { font-family: 'Red Hat Display', system-ui, sans-serif; line-height: 1.1; }
 h2 { font-size: 21px; margin-bottom: 12px; }
@@ -55,6 +56,18 @@ header { background: var(--band); color: #fff; padding-block: calc(16px + env(sa
 ul { margin: 0; padding: 0; list-style: none; }
 li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
 .cols section > p:last-child { padding-top: 12px; }
+
+.note { display: grid; gap: 3px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; text-align: start; }
+.note .say { font-size: 17px; text-wrap: pretty; }
+.num-run { font-variant-numeric: tabular-nums; }
+.hist { display: block; margin-top: 8px; }
+.hist-bars { display: flex; align-items: end; gap: 3px; height: 32px; }
+.hist-bars i { flex: 1; border-radius: 2px 2px 0 0; background: var(--bar); opacity: .45; }
+.hist-bars i:nth-last-child(-n + 6) { opacity: 1; }
+.hist-axis { display: flex; justify-content: space-between; font-size: 13px; margin-top: 2px; }
+.more { min-height: 44px; color: var(--muted); font-size: 14px; }
+.lead-note { margin-bottom: 34px; }
+.lead-note .note { max-width: 70ch; }
 
 nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav button { flex: 1; max-width: 150px; border: 0; background: none; color: var(--muted); padding: 8px 2px; font-size: 13px; font-weight: 600; }

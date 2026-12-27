@@ -3,11 +3,11 @@ import type { Card } from '../lib/api';
 import { TransactionRow } from '../components/TransactionRow';
 import { CATEGORIES, dayName, isSpending, money, total, type MonthView } from '../lib/summary';
 
-export type Filters = { category: string; cardId: string };
+export type Filters = { category: string; cardId: string; search: string };
 type Props = { view: MonthView; cards: Card[]; filters: Filters; onFilters: (filters: Filters) => void; onOpen: (id: string) => void };
 
 export function Activity({ view, cards, filters, onFilters, onOpen }: Props) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(filters.search);
   const { category, cardId } = filters;
   const list = view.inMonth.filter((t) =>
     t.merchant.toLowerCase().includes(search.toLowerCase()) && (!cardId || (t.card?.id ?? 'cash') === cardId) && (!category || t.category === category));

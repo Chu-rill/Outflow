@@ -59,7 +59,7 @@ export function runningTotal(list: Tx[], days: number) {
   return totals;
 }
 
-const merchantKey = (name: string) => name.toLowerCase().replace(/[#*]?\d{3,}.*/, '').trim() || name.toLowerCase();
+export const merchantKey = (name: string) => name.toLowerCase().replace(/[#*]?\d{3,}.*/, '').trim() || name.toLowerCase();
 
 /** Merchants charging about the same amount once a month, in at least two months and still active recently. */
 export function repeating(all: Tx[]): Tx[] {
