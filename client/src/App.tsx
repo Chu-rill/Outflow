@@ -189,7 +189,7 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
               ›
             </button>
           </div>
-          {tab === "Home" && <Home.Hero view={view} />}
+          {tab === "Home" && <Home.Hero view={view} all={transactions} />}
         </div>
       </header>
       <main className="page">

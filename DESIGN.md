@@ -261,6 +261,11 @@ The navy band: the month switcher, the Display total, a Band Text sentence compa
 ### Margin Note (welcome page)
 A ledger row paired with a note in a right-hand column (360px, 72px gap), joined by a 48px Signal Magenta hairline at 45% opacity that goes solid when the row is hovered. The note is 15px Body with a 14px muted second line. Under 760px the note drops below its row behind a 20px leader, and the row's hairline moves below the note.
 
+### Chart Switch and Home Chart Views
+A four-way segmented control on the navy band (translucent white track `#ffffff14`, selected segment `#ffffff26` with white 600 text, max 440px) chooses Home's chart: **Running** (the running-total chart above), **Daily** (a bar per day; today in band magenta; last month's daily average as a 1.5px dashed reference line with its name and number; one day far above the rest is cut short by two diagonal breaks with its amount above it), **Categories** (top five plus "Everything else" as 10px capsule bars, each with a 2px Ghost Line tick at last month's amount by the same day; hovering a row writes its figures in the key line), and **Months** (12 monthly totals; the current month in band magenta with its projection as a dashed outline and "≈ $X" label). The choice is stored on the device. Every view keeps the 170px frame so switching never moves the page.
+
+Band chart colours were checked with the dataviz validator against Ledger Navy: band magenta `#f94f8a` for "now" and band blue `#7398ef` for every other bar pass lightness, contrast and colour-blind separation. Bars are at most 24px wide with a 4px rounded end and a square foot. Each view has a hover readout (value first, label after) that the arrow keys also drive when the chart is focused, and a visually hidden table with the same figures.
+
 ### Add Button
 A 58px Signal Magenta circle with a "+" sign, fixed above the tab bar at the bottom-right, with the Float shadow.
 
