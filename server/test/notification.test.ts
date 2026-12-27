@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { parseNotification } from '../src/notification.js';
+import { parseNotification } from '../src/utils/notification.js';
 
 // Invented wording. Replace with real notifications from your phone (change the amounts and places first).
 it.each([

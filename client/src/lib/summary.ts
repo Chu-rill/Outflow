@@ -1,6 +1,6 @@
 import type { Tx } from './api';
 
-export const CATEGORIES = ['Groceries', 'Eating out', 'Transport', 'Shopping', 'Bills', 'Subscriptions', 'Fun', 'Other', 'Income', 'Transfer'];
+export const CATEGORIES = ['Groceries', 'Eating out', 'Transport', 'Shopping', 'Bills', 'Subscriptions', 'Fun', 'Other', 'Income', 'Transfer'] as const;
 
 export const money = (cents: number) =>
   `${cents < 0 ? '−' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

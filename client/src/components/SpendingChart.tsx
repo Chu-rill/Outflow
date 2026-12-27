@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { daysIn, monthName, runningTotal, type MonthView } from '../summary';
+import { daysIn, monthName, runningTotal, type MonthView } from '../lib/summary';
 
 const HEIGHT = 170;
 const BASE = 142;

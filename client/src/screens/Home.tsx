@@ -1,16 +1,19 @@
 import { SpendingChart } from '../components/SpendingChart';
 import { TransactionRow } from '../components/TransactionRow';
-import { byCategory, money, monthName, total, type MonthView } from '../summary';
+import { byCategory, money, monthName, total, type MonthView } from '../lib/summary';
 
-type Props = { view: MonthView; empty: boolean; onOpen: (id: string) => void; onImport: () => void; onCategory: (category: string) => void };
+type Props = { view: MonthView; empty: boolean; onOpen: (id: string) => void; onAdd: () => void; onImport: () => void; onCategory: (category: string) => void };
 
-export function Home({ view, empty, onOpen, onImport, onCategory }: Props) {
+export function Home({ view, empty, onOpen, onAdd, onImport, onCategory }: Props) {
   if (empty) {
     return (
       <section>
         <h2>No transactions yet</h2>
-        <p>Import a CSV from TD or Neo and your spending shows up here.</p>
-        <button className="btn" onClick={onImport}>Import a CSV</button>
+        <p>Add one yourself, import a CSV from your bank, or connect your iPhone in Settings.</p>
+        <div className="actions">
+          <button className="btn" onClick={onAdd}>Add a transaction</button>
+          <button className="btn alt" onClick={onImport}>Import a CSV</button>
+        </div>
       </section>
     );
   }

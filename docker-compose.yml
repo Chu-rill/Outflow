@@ -3,15 +3,15 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: spend
+      POSTGRES_USER: outflow
       POSTGRES_PASSWORD: ${DB_PASSWORD:-spend}
-      POSTGRES_DB: spend
+      POSTGRES_DB: outflow
     volumes:
       - db:/var/lib/postgresql/data
     # Reachable from this machine only.
     ports: ["127.0.0.1:5433:5432"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spend"]
+      test: ["CMD-SHELL", "pg_isready -U outflow"]
       interval: 5s
       retries: 10
 
@@ -23,7 +23,7 @@ services:
       db: { condition: service_healthy }
     env_file: ./server/.env
     environment:
-      DATABASE_URL: postgresql://spend:${DB_PASSWORD:-spend}@db:5432/spend
+      DATABASE_URL: postgresql://outflow:${DB_PASSWORD:-spend}@db:5432/outflow
       PORT: 3000
     ports: ["127.0.0.1:3000:3000"]
 

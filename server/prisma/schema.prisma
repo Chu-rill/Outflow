@@ -7,36 +7,150 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Account {
-  TD
-  NEO
+model User {
+  id           String             @id @default(uuid()) @db.Uuid
+  name          String
+  email         String             @unique
+  emailVerified Boolean            @default(false)
+  image         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  phones       Phone[]
+  cards        Card[]
+  aliases      CardAlias[]
+  transactions Transaction[]
+  categories   MerchantCategory[]
+  notices      Notice[]
+}
+
+/// Better Auth: one row per signed-in browser.
+model Session {
+  id        String   @id @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId])
+}
+
+/// Better Auth: one row per way of signing in. Holds the password hash, or the link to a Google account.
+model Account {
+  id                    String    @id @db.Uuid
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId            String
+  accountId             String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now()) @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+/// Better Auth: short-lived records, such as a Google sign-in in progress.
+model Verification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+}
+
+/// An iPhone allowed to send purchases. Only a hash of its token is kept.
+model Phone {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+model Card {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @db.Uuid
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  createdAt    DateTime      @default(now())
+  aliases      CardAlias[]
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+/// A name Apple Wallet uses for a card, in lower case. Renaming a card keeps these, so new taps still find it.
+model CardAlias {
+  userId String @db.Uuid
+  key    String
+  cardId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
 }
 
 enum Source {
   CSV
   NOTIFICATION
+  WALLET
+  MANUAL
 }
 
 model Transaction {
-  id          String   @id @default(uuid()) @db.Uuid
-  account     Account
-  date        DateTime @db.Date
-  merchant    String
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Empty for cash.
+  cardId       String?   @db.Uuid
+  card         Card?     @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  date         DateTime  @db.Date
+  /// The exact time, known only for purchases a phone sent.
+  occurredAt   DateTime?
+  merchant     String
   /// Positive is money out, negative is money in.
-  amountCents Int
-  source      Source
-  /// True until the purchase also shows up in a CSV from the bank.
-  pending     Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  amountCents  Int
+  source       Source
+  /// True for a phone purchase until a CSV from the bank confirms it.
+  pending      Boolean   @default(false)
+  /// True once Wallet and a bank notification have both reported this purchase.
+  reportedTwice Boolean  @default(false)
+  /// Set when the user picked a category for this one purchase only.
+  category     String?
+  note         String?
+  createdAt    DateTime  @default(now())
 
-  @@index([date])
-  @@index([account, amountCents])
+  @@index([userId, date])
+  @@index([cardId, amountCents])
 }
 
 /// A category the user picked for every purchase from one merchant.
 model MerchantCategory {
-  merchantKey String @id
+  userId      String @db.Uuid
+  merchantKey String
   category    String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, merchantKey])
 }
 
 enum NoticeStatus {
@@ -45,11 +159,15 @@ enum NoticeStatus {
   IGNORED
 }
 
-/// Every bank notification the phone sent, kept so nothing is lost if its wording changes.
+/// Everything a phone sent, kept so nothing is lost when it can't be read.
 model Notice {
   id         String       @id @default(uuid()) @db.Uuid
-  hash       String       @unique
+  userId     String       @db.Uuid
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hash       String
   text       String
   status     NoticeStatus
   receivedAt DateTime
+
+  @@unique([userId, hash])
 }

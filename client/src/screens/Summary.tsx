@@ -1,6 +1,6 @@
-import type { Tx } from '../api';
+import type { Tx } from '../lib/api';
 import { TransactionRow } from '../components/TransactionRow';
-import { money, notes, repeating, total, type MonthView } from '../summary';
+import { money, notes, repeating, total, type MonthView } from '../lib/summary';
 
 export function Summary({ view, all, onOpen }: { view: MonthView; all: Tx[]; onOpen: (id: string) => void }) {
   const charges = repeating(all);
