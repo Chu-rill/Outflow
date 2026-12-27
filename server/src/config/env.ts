@@ -22,10 +22,16 @@ const schema = z
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
     INVITE_CODE: optional.refine((code) => !code || code.length >= 12, 'Must be at least 12 characters, or blank'),
+    // Sends sign-up and password-reset codes (see README.md). The address must be on a domain verified in Resend.
+    RESEND_API_KEY: optional.refine((key) => !key || key.startsWith('re_'), 'Must be a Resend API key, starting with re_'),
+    RESEND_FROM_EMAIL: optional,
     APP_TIME_ZONE: z.string().default('America/Toronto').refine(isTimeZone, 'Must be a time zone such as America/Toronto'),
     PORT: z.coerce.number().int().default(3000),
   })
-  .refine((e) => !e.GOOGLE_CLIENT_ID === !e.GOOGLE_CLIENT_SECRET, 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither');
+  .refine((e) => !e.GOOGLE_CLIENT_ID === !e.GOOGLE_CLIENT_SECRET, 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither')
+  .refine((e) => !e.RESEND_API_KEY || Boolean(e.RESEND_FROM_EMAIL), 'Set RESEND_FROM_EMAIL, the address codes are sent from')
+  // Accounts need an emailed code before they can sign in, so production can't run without a way to send one.
+  .refine((e) => e.NODE_ENV !== 'production' || Boolean(e.RESEND_API_KEY), 'Set RESEND_API_KEY: sign-up and password-reset codes are sent by email');
 
 const result = schema.safeParse(process.env);
 if (!result.success) throw new Error(`Check your .env file (see .env.example):\n${z.prettifyError(result.error)}`);

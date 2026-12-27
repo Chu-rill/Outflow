@@ -125,6 +125,14 @@ ol li { padding: 5px 0; border: 0; font-size: 15px; }
 .or, .hint { color: #cfdaf8; font-size: 14px; }
 .or { text-align: center; }
 .link { border: 0; background: none; text-decoration: underline; }
+.link:disabled { text-decoration: none; opacity: 0.7; }
+.login .forgot { justify-self: end; margin-top: -6px; color: #cfdaf8; font-size: 14px; }
+.login .code { font-size: 28px; letter-spacing: 0.4em; text-align: center; padding-left: 0.4em; }
+.rules { display: grid; gap: 2px; margin: -4px 0 0; padding: 0; list-style: none; color: #cfdaf8; font-size: 14px; }
+.rules li { display: flex; align-items: center; gap: 8px; border: 0; padding: 0; }
+.rules li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.rules li.ok { color: #fff; }
+.rules li.ok::before { background: #fff; border-color: #fff; }
 
 /* Welcome page */
 .welcome { margin-bottom: calc(-150px - env(safe-area-inset-bottom)); }

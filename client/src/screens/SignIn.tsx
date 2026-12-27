@@ -2,8 +2,20 @@ import { useEffect, useState, type FormEvent } from "react";
 import { PasswordInput } from "../components/PasswordInput";
 import { useTask } from "../components/useTask";
 import { api, type Settings } from "../lib/api";
-import { authClient, check } from "../lib/auth-client";
-import { parse, signInSchema, signUpSchema } from "../lib/schemas";
+import { AuthError, authClient, check } from "../lib/auth-client";
+import {
+  codeSchema,
+  emailSchema,
+  parse,
+  passwordRules,
+  resetSchema,
+  signInSchema,
+  signUpSchema,
+} from "../lib/schemas";
+
+/** The form, then the code steps: confirming a new email, or resetting a forgotten password. */
+type Step = "form" | "verify" | "forgot" | "reset";
+const RESEND_SECONDS = 30;
 
 type Props = { redirectError: string; startNew?: boolean; onBack?: () => void };
 
@@ -16,7 +28,22 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
     password: "",
     inviteCode: "",
   });
+  const [step, setStep] = useState<Step>("form");
+  const [code, setCode] = useState("");
+  const [notice, setNotice] = useState("");
+  const [wait, setWait] = useState(0);
   const { busy, error, run } = useTask();
+  // Counts down the pause before another code can be sent.
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+  const go = (next: Step, message = "") => {
+    setStep(next);
+    setCode("");
+    setNotice(message);
+  };
   const set =
     (field: keyof typeof form) => (e: { target: { value: string } }) =>
       setForm({ ...form, [field]: e.target.value });
@@ -24,15 +51,155 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
     run(async () => setSettings(await api.settings()));
   }, []);
 
+  // The session hook in App notices a successful sign-in, including after a code is confirmed, and swaps the screen.
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    // The session hook in App notices a successful sign-in and swaps the screen.
     run(async () => {
-      if (isNew)
+      if (isNew) {
         check(await authClient.signUp.email(parse(signUpSchema, form)));
-      else check(await authClient.signIn.email(parse(signInSchema, form)));
+        setWait(RESEND_SECONDS);
+        go("verify", `We sent a 6-digit code to ${form.email.trim()}.`);
+        return;
+      }
+      try {
+        check(await authClient.signIn.email(parse(signInSchema, form)));
+      } catch (e) {
+        // The password was right but the email isn't confirmed yet. The server has just sent a code.
+        if (!(e instanceof AuthError) || e.code !== "EMAIL_NOT_VERIFIED") throw e;
+        setWait(RESEND_SECONDS);
+        go("verify", `Confirm your email to finish signing in. We sent a 6-digit code to ${form.email.trim()}.`);
+      }
     });
   };
+  const email = form.email.trim();
+  const verify = (e: FormEvent) => {
+    e.preventDefault();
+    run(async () => check(await authClient.emailOtp.verifyEmail({ email, otp: parse(codeSchema, code) })));
+  };
+  const resend = (type: "email-verification" | "forget-password") =>
+    run(async () => {
+      if (type === "forget-password") check(await authClient.emailOtp.requestPasswordReset({ email }));
+      else check(await authClient.emailOtp.sendVerificationOtp({ email, type }));
+      setCode("");
+      setWait(RESEND_SECONDS);
+      setNotice(`We sent a new code to ${email}.`);
+    });
+  const forgot = (e: FormEvent) => {
+    e.preventDefault();
+    run(async () => {
+      check(await authClient.emailOtp.requestPasswordReset({ email: parse(emailSchema, email) }));
+      setForm({ ...form, password: "" });
+      setWait(RESEND_SECONDS);
+      // The same words whether or not the email has an account, so the form doesn't reveal who uses Outflow.
+      go("reset", `If ${email} has an Outflow account, we sent it a 6-digit code.`);
+    });
+  };
+  const reset = (e: FormEvent) => {
+    e.preventDefault();
+    run(async () => {
+      const values = parse(resetSchema, { email, otp: code, password: form.password });
+      check(await authClient.emailOtp.resetPassword(values));
+      check(await authClient.signIn.email({ email, password: values.password }));
+    });
+  };
+  const rules = passwordRules(form.password, form.email);
+  const checklist = (
+    <ul className="rules" id="rules" aria-label="Password needs">
+      {rules.map((rule) => (
+        <li key={rule.text} className={rule.ok ? "ok" : undefined}>
+          {rule.text}
+          <span className="sr-only">{rule.ok ? ", done" : ", not yet"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  const alert = (error || redirectError) && <p role="alert">{error || redirectError}</p>;
+  const back = (
+    <button type="button" className="link back" onClick={() => go("form")}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      {isNew ? "Back to create account" : "Back to sign in"}
+    </button>
+  );
+  const codeField = (
+    <label>
+      6-digit code
+      <input
+        id="code"
+        className="code num"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        value={code}
+        onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+        autoFocus
+      />
+    </label>
+  );
+  const resendButton = (type: "email-verification" | "forget-password") => (
+    <button type="button" className="link" disabled={busy || wait > 0} onClick={() => resend(type)}>
+      {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+    </button>
+  );
+
+  if (step === "verify")
+    return (
+      <main className="login">
+        <form onSubmit={verify}>
+          {back}
+          <h1>Check your email</h1>
+          <p className="hint" role="status">{notice}</p>
+          {codeField}
+          <p className="hint">The code works for 10 minutes. Check your spam folder if it hasn’t arrived.</p>
+          {alert}
+          <button className="btn" disabled={busy || code.length !== 6}>Confirm email</button>
+          {resendButton("email-verification")}
+        </form>
+      </main>
+    );
+
+  if (step === "forgot")
+    return (
+      <main className="login">
+        <form onSubmit={forgot}>
+          {back}
+          <h1>Reset your password</h1>
+          <p className="hint">Enter your account’s email and we’ll send you a code.</p>
+          <label>
+            Email
+            <input id="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} autoFocus />
+          </label>
+          {alert}
+          <button className="btn" disabled={busy}>Send code</button>
+        </form>
+      </main>
+    );
+
+  if (step === "reset")
+    return (
+      <main className="login">
+        <form onSubmit={reset}>
+          {back}
+          <h1>Choose a new password</h1>
+          <p className="hint" role="status">{notice}</p>
+          {codeField}
+          <label>
+            New password
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={set("password")}
+              aria-describedby="rules"
+            />
+          </label>
+          {checklist}
+          <p className="hint">This signs you out on your other devices.</p>
+          {alert}
+          <button className="btn" disabled={busy}>Set password and sign in</button>
+          {resendButton("forget-password")}
+        </form>
+      </main>
+    );
   const google = () =>
     run(async () => {
       if (isNew && settings?.inviteRequired && !form.inviteCode.trim())
@@ -111,12 +278,15 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
             autoComplete={isNew ? "new-password" : "current-password"}
             value={form.password}
             onChange={set("password")}
+            aria-describedby={isNew ? "rules" : undefined}
           />
         </label>
-        {isNew && <p className="hint">At least 12 characters.</p>}
-        {(error || redirectError) && (
-          <p role="alert">{error || redirectError}</p>
+        {isNew ? checklist : (
+          <button type="button" className="link forgot" onClick={() => go("forgot")}>
+            Forgot your password?
+          </button>
         )}
+        {alert}
         <button className="btn" disabled={busy}>
           {isNew ? "Create account" : "Sign in"}
         </button>

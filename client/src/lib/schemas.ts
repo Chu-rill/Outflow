@@ -6,12 +6,41 @@ export const signInSchema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 });
 
-export const signUpSchema = z.object({
+/**
+ * The password rules, as a checklist the form shows while typing. The server enforces the same ones
+ * (minPasswordLength in server/src/auth/auth.ts, and server/src/auth/password-rules.ts).
+ */
+export function passwordRules(password: string, email: string) {
+  const name = email.split('@')[0]?.toLowerCase() ?? '';
+  return [
+    { ok: password.length >= 12 && password.length <= 128, text: password.length > 128 ? 'At most 128 characters' : 'At least 12 characters' },
+    { ok: password.length > 0 && !/^(.)\1*$/su.test(password), text: 'Not one character repeated' },
+    { ok: password.length > 0 && !(name.length >= 4 && password.toLowerCase().includes(name)), text: 'Doesn’t contain your email' },
+  ];
+}
+
+const newPassword = <T extends { password: string; email: string }>(schema: z.ZodType<T>) =>
+  schema.superRefine((value, ctx) => {
+    const broken = passwordRules(value.password, value.email).find((rule) => !rule.ok);
+    if (broken) ctx.addIssue({ code: 'custom', path: ['password'], message: `Your password needs: ${broken.text.toLowerCase()}.` });
+  });
+
+export const signUpSchema = newPassword(z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(100),
   email: z.email('Enter a valid email address.'),
-  password: z.string().min(12, 'Use at least 12 characters for your password.').max(128, 'Use at most 128 characters for your password.'),
+  password: z.string(),
   inviteCode: z.string().trim(),
-});
+}));
+
+export const emailSchema = z.email('Enter a valid email address.');
+
+export const codeSchema = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email.');
+
+export const resetSchema = newPassword(z.object({
+  email: z.email(),
+  otp: codeSchema,
+  password: z.string(),
+}));
 
 /** Turns what was typed into the values the server expects. */
 export const transactionSchema = z.object({
