@@ -9,6 +9,7 @@ import { Cards } from "./screens/Cards";
 import { Home } from "./screens/Home";
 import { Settings } from "./screens/Settings";
 import { SignIn } from "./screens/SignIn";
+import { Welcome } from "./screens/Welcome";
 import { Insights } from "./screens/Insights";
 
 const TABS = [
@@ -66,7 +67,29 @@ export function App() {
       </main>
     );
   sawSignIn.current = true;
-  return <SignIn redirectError={redirectError} />;
+  return <SignedOut redirectError={redirectError} />;
+}
+
+type Entry = "welcome" | "signin" | "signup";
+const entryFromHash = (): Entry =>
+  location.hash === "#signin" ? "signin" : location.hash === "#signup" ? "signup" : "welcome";
+
+/** The welcome page, then sign-in or sign-up. The address hash keeps the back button and links working. */
+function SignedOut({ redirectError }: { redirectError: string }) {
+  // A failed Google sign-in comes back here and belongs on the sign-in form.
+  const [entry, setEntry] = useState<Entry>(() => (redirectError ? "signin" : entryFromHash()));
+  useEffect(() => {
+    const onHash = () => setEntry(entryFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const go = (next: Entry) => {
+    location.hash = next === "welcome" ? "" : next;
+    setEntry(next);
+    window.scrollTo(0, 0);
+  };
+  if (entry === "welcome") return <Welcome onSignIn={() => go("signin")} onSignUp={() => go("signup")} />;
+  return <SignIn key={entry} redirectError={redirectError} startNew={entry === "signup"} onBack={() => go("welcome")} />;
 }
 
 type SignedInProps = {
@@ -192,6 +215,7 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
         {tab === "Activity" && (
           <Activity
             view={view}
+            all={transactions}
             cards={cards}
             filters={filters}
             onFilters={setFilters}

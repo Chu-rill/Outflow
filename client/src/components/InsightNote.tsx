@@ -9,7 +9,7 @@ export function InsightNote({ insight, onOpen }: { insight: Insight; onOpen: (in
   const body = (
     <>
       <span className="say">{text}</span>
-      <span className="muted num-run">{evidence}</span>
+      {evidence && <span className="muted num-run">{evidence}</span>}
       {history && (
         <span className="hist" role="img" aria-label={`Monthly totals: ${history.map((h) => `${monthName(h.month, 'short')} ${dollars(h.cents)}`).join(', ')}`}>
           <span className="hist-bars">

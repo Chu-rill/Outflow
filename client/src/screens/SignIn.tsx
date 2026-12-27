@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { PasswordInput } from "../components/PasswordInput";
 import { useTask } from "../components/useTask";
 import { api, type Settings } from "../lib/api";
 import { authClient, check } from "../lib/auth-client";
 import { parse, signInSchema, signUpSchema } from "../lib/schemas";
 
-export function SignIn({ redirectError }: { redirectError: string }) {
+type Props = { redirectError: string; startNew?: boolean; onBack?: () => void };
+
+export function SignIn({ redirectError, startNew = false, onBack }: Props) {
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [isNew, setIsNew] = useState(false);
+  const [isNew, setIsNew] = useState(startNew);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -49,7 +52,13 @@ export function SignIn({ redirectError }: { redirectError: string }) {
   return (
     <main className="login">
       <form onSubmit={submit}>
-        <h1>Outflow</h1>
+        {onBack && (
+          <button type="button" className="link back" onClick={onBack}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            About Outflow
+          </button>
+        )}
+        <h1>{isNew ? "Create your account" : "Sign in to Outflow"}</h1>
         {isNew && settings?.inviteRequired && (
           <label>
             Invite code
@@ -97,9 +106,8 @@ export function SignIn({ redirectError }: { redirectError: string }) {
         </label>
         <label>
           Password
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete={isNew ? "new-password" : "current-password"}
             value={form.password}
             onChange={set("password")}

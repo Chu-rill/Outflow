@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Tx } from '../lib/api';
+import { ClaudeAdvice } from '../components/ClaudeAdvice';
 import { InsightNote } from '../components/InsightNote';
 import { TransactionRow } from '../components/TransactionRow';
 import type { Insight, Insights as InsightList } from '../lib/insights';
@@ -19,6 +20,7 @@ export function Insights({ view, all, insights, onOpen, onInsight }: Props) {
         {pace.map((i) => <InsightNote key={i.id} insight={i} onOpen={onInsight} />)}
         <ul>{notes(view).map((n) => <li key={n}>{n}</li>)}</ul>
       </section>
+      <ClaudeAdvice view={view} all={all} insights={insights} />
       <Group title="Out of the ordinary" list={unusual} empty="Nothing out of the ordinary this month." onOpen={onInsight} />
       <Group title="Worth trying" list={suggestions} empty="No suggestions this month." onOpen={onInsight} />
       <Group title="Over time" list={trends} empty="Every category is close to its usual level over the last year." onOpen={onInsight} />

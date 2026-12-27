@@ -131,7 +131,7 @@ The palette has one hot colour. Magenta means "now" or "act here": the current t
 - A single magenta signal colour, kept rare.
 - Light and dark themes defined in pairs with CSS `light-dark()`, set by the device.
 - Built for a phone first: a fixed bottom tab bar, a round add button, 44px minimum touch targets and safe-area padding.
-- No motion. State changes are instant.
+- No motion on app screens; state changes are instant. The public welcome page has one authored moment: the example chart draws in once (1.6s ease-out, off under reduced motion), plus a 0.2s highlight when a ledger row is hovered.
 
 ## Colors
 
@@ -179,7 +179,7 @@ Every surface colour is a light/dark pair, declared on `:root` with `light-dark(
 ### Named Rules
 **The Tabular Rule.** Any number that could be compared with another (amounts, totals, counts) is set with `font-variant-numeric: tabular-nums` and never wraps (`.num`). Amounts sit at the right edge of their row.
 
-**The One Display Rule.** Red Hat Display at display size appears once per screen, for the number that answers the screen's question.
+**The One Display Rule.** On app screens, Red Hat Display at display size appears once per screen, for the number that answers the screen's question. The welcome page is the exception: its headline (`clamp(42px, 6.2vw, 76px)`) and closing line (up to 54px) are set in Display beside the example total.
 
 ## Layout
 
@@ -205,7 +205,7 @@ The system is flat. Depth comes from tone: the navy band against paper, wash fie
 
 Corners are softly rounded and consistent. Controls (buttons, inputs, the Google button) use 10px. Grouped containers (segmented-control tracks, bordered panels) use 12px, with 9px on the segments inside so the corners nest. Dialogs use 18px. Category bars are 9px-tall capsules (5px radius). Circular shapes are kept for the add button and the month arrows. Rows themselves have no shape: they are open lines split by hairlines.
 
-Icons are 24px line drawings with a 2px stroke and round caps and joins, drawn in `currentColor`. They appear only in the tab bar.
+Icons are 24px line drawings with a 2px stroke and round caps and joins, drawn in `currentColor`. They appear only in the tab bar and as in-field controls (the 22px show/hide-password eye).
 
 ## Components
 
@@ -214,6 +214,7 @@ Solid, compact and plain.
 - **Shape:** gently rounded (10px), at least 44px tall, 600 weight, no border.
 - **Primary:** Signal Magenta fill with On Signal text, 10px × 18px padding.
 - **Secondary (`.alt`):** Wash fill with Ink text, for the second choice beside a primary.
+- **Ghost (`.btn.ghost`, navy band only):** translucent white fill (`#ffffff1f`) with white text, for Sign in beside a magenta primary on the welcome page.
 - **Text link (`.link`):** no fill, underlined, inherits colour.
 - **Focus:** a 3px Signal Magenta outline, 2px offset, on every focusable element.
 - **Disabled:** 40% opacity.
@@ -233,10 +234,13 @@ Solid, compact and plain.
 - **Labels:** stacked above, 14px at 600, 4px gap. The field's own text is 400.
 - **Checkbox (`.check`):** 22px box with a Signal Magenta accent, in a 44px-tall row.
 - **Focus:** the global magenta focus ring.
+- **Password (`.reveal`):** a 48px eye button inside the right end of the field, Muted Slate, turning Ink with a slash while the password is shown. It keeps the field focused when tapped, so the phone keyboard stays up.
 - **Error:** the message sits above the form in Signal Magenta (`.error`). Fields don't get an error style.
 
 ### Insight Note (signature)
 The annotation unit. One sentence at 17px Body (`text-wrap: pretty`) with real figures, then a muted 14px evidence line in tabular figures ("Dec $650 · usual $0 · median of 12 months"), and a hairline below. It is a full-width button when it opens something (Activity filtered, a purchase, or the note on Insights), and plain text otherwise. Trend notes add a 32px strip of 12 monthly Bar Blue bars: the earlier 6 at 45% opacity and the recent 6 solid, so the comparison in the sentence is visible, with the first and last month labelled. No icon, label or accent colour.
+
+**Advice from Claude** (second section on Insights) shows pasted advice as Insight Notes without an evidence line, then a muted "Pasted from Claude on Dec 27" line with Replace and Remove text buttons. With nothing saved it shows one muted instruction, a primary "Copy for Claude" and a secondary "Paste Claude's reply" button. Pasting opens a textarea (Wash fill, hairline border, 10px radius, 16px text) with Save and Cancel.
 
 On Home, one Insight Note sits under its own "Worth a look" heading above the category bars, capped at 70ch. On Insights, notes are grouped under "This month", "Out of the ordinary", "Worth trying" and "Over time", three to a section, with a muted "Show all N" text button.
 
@@ -253,6 +257,9 @@ A full-width button with the category name and amount on one line, and a 9px cap
 
 ### Month Header with Running Chart (signature)
 The navy band: the month switcher, the Display total, a Band Text sentence comparing this month with the previous one, and a 170px-tall SVG chart. The chart draws this month's running total as a 3.5px Signal Magenta (night) line ending in a 5.5px dot, last month as a 2px dashed Ghost Line with a short month label, a faint baseline (`#ffffff40`), and day ticks at 1, 10, 20 and 30. For the current month from day 5 on, a dashed projection (2.5px, night magenta at 60%, 2/5 dash, round caps) continues from today's dot to the projected month-end total, labelled "≈ $4,150" in 600 pale pink (`#ffd1e1`) at the right edge. The label moves below its line when it would collide with last month's.
+
+### Margin Note (welcome page)
+A ledger row paired with a note in a right-hand column (360px, 72px gap), joined by a 48px Signal Magenta hairline at 45% opacity that goes solid when the row is hovered. The note is 15px Body with a 14px muted second line. Under 760px the note drops below its row behind a 20px leader, and the row's hairline moves below the note.
 
 ### Add Button
 A 58px Signal Magenta circle with a "+" sign, fixed above the tab bar at the bottom-right, with the Float shadow.
@@ -277,4 +284,4 @@ A Paper sheet with an 18px radius and 22px padding, `min(420px, 100vw − 32px)`
 - **Don't** let an amount wrap or use proportional figures.
 - **Don't** wrap list rows in filled or raised cards. Rows are open lines split by hairlines.
 - **Don't** introduce Red Hat Display at weights other than 700, or Red Hat Text beyond 400/600, without loading them.
-- **Don't** add icons to transaction rows or section heads. Icons are for the tab bar only.
+- **Don't** add icons to transaction rows or section heads. Icons are for the tab bar and in-field controls only.

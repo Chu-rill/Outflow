@@ -10,7 +10,7 @@ Installed on an iPhone's Home Screen and run standalone. The main use is a phone
 
 ## Users
 
-One person: the owner, who built it for their own spending. Accounts, invite codes and Google sign-in exist so it could be shared later, but for now nobody else uses it. The app is opened at short, frequent moments: right after a tap, to see that the purchase came in, or while thinking back over a week or month.
+The owner built it for their own spending and is its main user. It is also a portfolio piece: the public welcome page is aimed at people seeing what was built (recruiters, other developers), and sign-up is open to anyone. No invite code is required, so leave `INVITE_CODE` blank in production. The app is opened at short, frequent moments: right after a tap, to see that the purchase came in, or while thinking back over a week or month.
 
 ## Product Purpose
 
@@ -37,7 +37,7 @@ Purchases arrive without manual entry. An iOS Shortcut sends each Apple Pay tap 
 ## Capabilities and Constraints
 
 - Insights are rule-based and calculated in the client (`client/src/lib/insights.ts`, `summary.ts`): month-end pace, categories and purchases well above their usual level, suggestions (repeating subscriptions, price rises, frequent-visit habits, with the yearly saving) and 6-month trends. Home leads with the one biggest change. Insights can't be hidden, by choice.
-- Insights are written by rules in the app for now. AI-written notes may come later, as an opt-in, and must not send data off the server without the owner's consent.
+- Advice from Claude works without the API (the owner has Claude Pro only, no API budget): Insights > "Copy for Claude" copies a month summary (totals, usual levels, category and merchant figures, no name, card names or numbers, or bank reference codes), the owner pastes it into the Claude app, and pastes the reply back. It is stored per month (`Advice` table, `/api/advice/:month`) and shown as notes marked as from Claude. The app never contacts Claude itself. Using a claude.ai login from code is ruled out (against the terms).
 - The owner has more than a year of history, so 12-month baselines and same-month-last-year comparisons are possible.
 - Screens: Home, Activity (filterable by category, card and merchant search), Insights (by month), Cards, Settings, Sign in.
 - Stack: React + Vite client (an installable web app); NestJS + Prisma + Postgres server; Better Auth (email/password, optional Google); Zod validation.

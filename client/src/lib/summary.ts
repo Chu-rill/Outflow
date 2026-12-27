@@ -59,7 +59,19 @@ export function runningTotal(list: Tx[], days: number) {
   return totals;
 }
 
-export const merchantKey = (name: string) => name.toLowerCase().replace(/[#*]?\d{3,}.*/, '').trim() || name.toLowerCase();
+/**
+ * A merchant's name without the bank's reference codes: "SEND E-TFR ***VuJ" and "TD VISA  Z5Y4J7" become
+ * "SEND E-TFR" and "TD VISA", and "Tim Hortons #2231 Toronto" becomes "Tim Hortons". Codes can identify
+ * accounts, so this is also the name used anywhere text leaves the app.
+ */
+export const merchantLabel = (name: string) =>
+  name
+    .replace(/\s*\*{2,}\S*/g, ' ')
+    .replace(/\b(?=[a-z]*\d)(?=\d*[a-z])[a-z\d]{5,}\b/gi, ' ')
+    .replace(/[#*]?\d{3,}.*/, '')
+    .replace(/\s+/g, ' ')
+    .trim() || name.trim();
+export const merchantKey = (name: string) => merchantLabel(name).toLowerCase();
 
 /** Merchants charging about the same amount once a month, in at least two months and still active recently. */
 export function repeating(all: Tx[]): Tx[] {

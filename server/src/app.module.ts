@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { auth } from './auth/auth.js';
 import { SignUpHook } from './auth/sign-up.hook.js';
+import { AdviceController } from './controllers/advice.controller.js';
 import { CardsController } from './controllers/cards.controller.js';
 import { CategoriesController } from './controllers/categories.controller.js';
 import { ImportsController } from './controllers/imports.controller.js';
@@ -11,6 +12,7 @@ import { PhonesController } from './controllers/phones.controller.js';
 import { SettingsController } from './controllers/settings.controller.js';
 import { TransactionsController } from './controllers/transactions.controller.js';
 import { prisma, PrismaService } from './database/prisma.service.js';
+import { AdviceRepository } from './repositories/advice.repository.js';
 import { CardsRepository } from './repositories/cards.repository.js';
 import { MerchantCategoriesRepository } from './repositories/merchant-categories.repository.js';
 import { NoticesRepository } from './repositories/notices.repository.js';
@@ -26,14 +28,14 @@ import { PhonesService } from './services/phones.service.js';
 import { TransactionsService } from './services/transactions.service.js';
 
 const controllers = [
-  CardsController, CategoriesController, ImportsController, IngestController, NoticesController, PhonesController,
+  AdviceController, CardsController, CategoriesController, ImportsController, IngestController, NoticesController, PhonesController,
   SettingsController, TransactionsController,
 ];
 const services = [
   CardsService, CategoriesService, ImportsService, IngestService, NoticesService, PhonesService, TransactionsService,
 ];
 const repositories = [
-  CardsRepository, MerchantCategoriesRepository, NoticesRepository, PhonesRepository, TransactionsRepository,
+  AdviceRepository, CardsRepository, MerchantCategoriesRepository, NoticesRepository, PhonesRepository, TransactionsRepository,
   UsersRepository,
 ];
 

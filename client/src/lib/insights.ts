@@ -1,9 +1,9 @@
 import type { Tx } from './api';
-import { byCategory, daysIn, isSpending, merchantKey, money, monthName, repeating, shiftMonth, total, type MonthView } from './summary';
+import { byCategory, daysIn, isSpending, merchantKey, merchantLabel, money, monthName, repeating, shiftMonth, total, type MonthView } from './summary';
 
 /**
- * One observation about spending. Rules in this file write them today; anything else that writes them
- * later (an opt-in AI, say) must produce the same shape and set its own `source`.
+ * One observation about spending. Rules in this file write most of them; advice pasted back from Claude
+ * (see `claude.ts`) uses the same shape with `source: 'claude'`.
  */
 export type Insight = {
   id: string;
@@ -18,7 +18,7 @@ export type Insight = {
   effect: number;
   /** Monthly totals, oldest first, for trends. */
   history?: { month: string; cents: number }[];
-  source: 'rules';
+  source: 'rules' | 'claude';
 };
 
 /** Whole dollars, for rounded figures: "$2,300". */
@@ -151,7 +151,7 @@ function unusual(v: MonthView, all: Tx[], months: Map<string, Tx[]>): Insight[] 
       if (usual > 0 && t.amountCents >= usual * 3 && t.amountCents - usual >= 2_000) {
         out.push({
           id: `unusual-tx-${t.id}`, kind: 'unusual', source: 'rules',
-          text: `${dollars(t.amountCents)} at ${t.merchant} is about ${times(t.amountCents / usual)} what you usually spend there.`,
+          text: `${dollars(t.amountCents)} at ${merchantLabel(t.merchant)} is about ${times(t.amountCents / usual)} what you usually spend there.`,
           evidence: `Usual there ${dollars(usual)} · ${others.length} other visits`,
           target: { txId: t.id },
           effect: t.amountCents - usual,
@@ -160,7 +160,7 @@ function unusual(v: MonthView, all: Tx[], months: Map<string, Tx[]>): Insight[] 
     } else if (enoughHistory && !earlier.length && t.amountCents >= 10_000) {
       out.push({
         id: `unusual-new-${t.id}`, kind: 'unusual', source: 'rules',
-        text: `First purchase at ${t.merchant}: ${dollars(t.amountCents)}.`,
+        text: `First purchase at ${merchantLabel(t.merchant)}: ${dollars(t.amountCents)}.`,
         evidence: `${t.category} · not seen in the ${past.length} months before`,
         target: { txId: t.id },
         effect: t.amountCents,
@@ -180,7 +180,7 @@ function suggestions(v: MonthView, all: Tx[]): Insight[] {
     out.push({
       id: 'suggest-subs', kind: 'suggestion', source: 'rules',
       text: `${subs.length} subscriptions repeat every month: ${dollars(monthly)} a month, ${dollars(monthly * 12)} a year. Cancelling one you no longer use could save its share of that.`,
-      evidence: subs.map((t) => t.merchant).join(' · '),
+      evidence: subs.map((t) => merchantLabel(t.merchant)).join(' · '),
       target: { category: 'Subscriptions' },
       effect: monthly * 12,
     });
@@ -204,7 +204,7 @@ function suggestions(v: MonthView, all: Tx[]): Insight[] {
     if (rise < 100 || latest.amountCents < previous.amountCents * 1.03) continue;
     out.push({
       id: `suggest-rise-${latest.id}`, kind: 'suggestion', source: 'rules',
-      text: `${latest.merchant} went up from ${money(previous.amountCents)} to ${money(latest.amountCents)} a month, ${dollars(rise * 12)} more a year. It may be worth checking the plan.`,
+      text: `${merchantLabel(latest.merchant)} went up from ${money(previous.amountCents)} to ${money(latest.amountCents)} a month, ${dollars(rise * 12)} more a year. It may be worth checking the plan.`,
       evidence: `Charged ${list.length} times · steady at ${money(previous.amountCents)} before`,
       target: { merchant: latest.merchant },
       effect: rise * 12,
@@ -226,7 +226,7 @@ function suggestions(v: MonthView, all: Tx[]): Insight[] {
     const yearly = monthly * 12;
     out.push({
       id: `suggest-habit-${merchantKey(list[0].merchant)}`, kind: 'suggestion', source: 'rules',
-      text: `${list[0].merchant}: ${list.length} visits this month, about ${dollars(monthly)} a month. Going half as often would save about ${dollars(yearly / 2)} a year.`,
+      text: `${merchantLabel(list[0].merchant)}: ${list.length} visits this month, about ${dollars(monthly)} a month. Going half as often would save about ${dollars(yearly / 2)} a year.`,
       evidence: `${dollars(yearly)} a year at this pace · ${dollars(spent / list.length)} a visit on average`,
       target: { merchant: list[0].merchant },
       effect: yearly / 2,
