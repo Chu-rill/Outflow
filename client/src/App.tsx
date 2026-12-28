@@ -41,6 +41,11 @@ export function App() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   // An error from connecting Google in Settings comes back to someone still signed in. Any other one belongs on the sign-in screen.
   const sawSignIn = useRef(false);
+  // Better Auth reports isPending again on every re-check while signed out: right after sign-up, and whenever the tab
+  // regains focus, such as coming back from the email app with a code. Swapping the screen for "Loading…" then would
+  // unmount the sign-in form and lose the code step, so the loading and error screens are for the first check only.
+  const settled = useRef(false);
+  if (session || (!isPending && !error)) settled.current = true;
   useRetryOnline(refetch);
   if (session)
     return (
@@ -51,13 +56,13 @@ export function App() {
         onSignedOut={refetch}
       />
     );
-  if (isPending)
+  if (isPending && !settled.current)
     return (
       <main className="page">
         <p>Loading…</p>
       </main>
     );
-  if (error)
+  if (error && !settled.current)
     return (
       <main className="page">
         <p>{unreachable("Could not reach the server.")}</p>

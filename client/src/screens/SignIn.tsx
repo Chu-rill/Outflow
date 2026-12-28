@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CodeInput } from "../components/CodeInput";
 import { PasswordInput } from "../components/PasswordInput";
 import { useTask } from "../components/useTask";
 import { api, type Settings } from "../lib/api";
@@ -17,22 +18,45 @@ import {
 type Step = "form" | "verify" | "forgot" | "reset";
 const RESEND_SECONDS = 30;
 
+/**
+ * Which code step is open, and for which email, kept for this tab only. Someone switching to their email app and back
+ * (or reloading) returns to the code they were entering, not to an empty form. Never holds the password.
+ */
+const SAVED = "outflow.code-step";
+type Saved = { step: Step; email: string; isNew: boolean };
+const loadSaved = (): Saved | null => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SAVED) ?? "null") as Saved | null;
+    return saved && ["verify", "reset"].includes(saved.step) && typeof saved.email === "string" ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
 type Props = { redirectError: string; startNew?: boolean; onBack?: () => void };
 
 export function SignIn({ redirectError, startNew = false, onBack }: Props) {
+  const [saved] = useState(loadSaved);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [isNew, setIsNew] = useState(startNew);
+  const [isNew, setIsNew] = useState(saved?.isNew ?? startNew);
   const [form, setForm] = useState({
     name: "",
-    email: "",
+    email: saved?.email ?? "",
     password: "",
     inviteCode: "",
   });
-  const [step, setStep] = useState<Step>("form");
+  const [step, setStep] = useState<Step>(saved?.step ?? "form");
+  const [invalid, setInvalid] = useState(false);
+  const passwordField = useRef<HTMLInputElement>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState("");
   const [wait, setWait] = useState(0);
   const { busy, error, run } = useTask();
+  // The field is disabled while a code is checked, which drops focus. After a wrong one, put it back for the retry.
+  useEffect(() => {
+    if (invalid && !busy) codeInput.current?.focus();
+  }, [invalid, busy]);
   // Counts down the pause before another code can be sent.
   useEffect(() => {
     if (!wait) return;
@@ -42,8 +66,26 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
   const go = (next: Step, message = "") => {
     setStep(next);
     setCode("");
+    setInvalid(false);
     setNotice(message);
+    if (next === "verify" || next === "reset")
+      sessionStorage.setItem(SAVED, JSON.stringify({ step: next, email: form.email.trim(), isNew } satisfies Saved));
+    else sessionStorage.removeItem(SAVED);
   };
+  /** Runs a code check; a wrong or expired code empties the boxes for another try. */
+  const tryCode = (action: () => Promise<void>) =>
+    run(async () => {
+      try {
+        await action();
+        sessionStorage.removeItem(SAVED);
+      } catch (e) {
+        if (e instanceof AuthError && ["INVALID_OTP", "OTP_EXPIRED", "TOO_MANY_ATTEMPTS"].includes(e.code ?? "")) {
+          setCode("");
+          setInvalid(true);
+        }
+        throw e;
+      }
+    });
   const set =
     (field: keyof typeof form) => (e: { target: { value: string } }) =>
       setForm({ ...form, [field]: e.target.value });
@@ -72,15 +114,14 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
     });
   };
   const email = form.email.trim();
-  const verify = (e: FormEvent) => {
-    e.preventDefault();
-    run(async () => check(await authClient.emailOtp.verifyEmail({ email, otp: parse(codeSchema, code) })));
-  };
+  const verify = (otp = code) =>
+    tryCode(async () => check(await authClient.emailOtp.verifyEmail({ email, otp: parse(codeSchema, otp) })));
   const resend = (type: "email-verification" | "forget-password") =>
     run(async () => {
       if (type === "forget-password") check(await authClient.emailOtp.requestPasswordReset({ email }));
       else check(await authClient.emailOtp.sendVerificationOtp({ email, type }));
       setCode("");
+      setInvalid(false);
       setWait(RESEND_SECONDS);
       setNotice(`We sent a new code to ${email}.`);
     });
@@ -96,7 +137,7 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
   };
   const reset = (e: FormEvent) => {
     e.preventDefault();
-    run(async () => {
+    tryCode(async () => {
       const values = parse(resetSchema, { email, otp: code, password: form.password });
       check(await authClient.emailOtp.resetPassword(values));
       check(await authClient.signIn.email({ email, password: values.password }));
@@ -120,20 +161,23 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
       {isNew ? "Back to create account" : "Back to sign in"}
     </button>
   );
-  const codeField = (
-    <label>
-      6-digit code
-      <input
+  const codeField = (onComplete: (code: string) => void) => (
+    <div className="field">
+      <label htmlFor="code">6-digit code</label>
+      <CodeInput
+        ref={codeInput}
         id="code"
-        className="code num"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
         value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+        onChange={(value) => {
+          setCode(value);
+          if (value) setInvalid(false);
+        }}
+        onComplete={onComplete}
+        invalid={invalid}
+        disabled={busy}
         autoFocus
       />
-    </label>
+    </div>
   );
   const resendButton = (type: "email-verification" | "forget-password") => (
     <button type="button" className="link" disabled={busy || wait > 0} onClick={() => resend(type)}>
@@ -144,11 +188,11 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
   if (step === "verify")
     return (
       <main className="login">
-        <form onSubmit={verify}>
+        <form onSubmit={(e) => { e.preventDefault(); verify(); }}>
           {back}
           <h1>Check your email</h1>
-          <p className="hint" role="status">{notice}</p>
-          {codeField}
+          <p className="hint" role="status">{notice || `Enter the 6-digit code we sent to ${email}.`}</p>
+          {codeField(verify)}
           <p className="hint">The code works for 10 minutes. Check your spam folder if it hasn’t arrived.</p>
           {alert}
           <button className="btn" disabled={busy || code.length !== 6}>Confirm email</button>
@@ -180,11 +224,12 @@ export function SignIn({ redirectError, startNew = false, onBack }: Props) {
         <form onSubmit={reset}>
           {back}
           <h1>Choose a new password</h1>
-          <p className="hint" role="status">{notice}</p>
-          {codeField}
+          <p className="hint" role="status">{notice || `Enter the 6-digit code we sent to ${email}.`}</p>
+          {codeField(() => passwordField.current?.focus())}
           <label>
             New password
             <PasswordInput
+              ref={passwordField}
               id="password"
               autoComplete="new-password"
               value={form.password}

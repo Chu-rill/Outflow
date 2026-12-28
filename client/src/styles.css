@@ -127,7 +127,23 @@ ol li { padding: 5px 0; border: 0; font-size: 15px; }
 .link { border: 0; background: none; text-decoration: underline; }
 .link:disabled { text-decoration: none; opacity: 0.7; }
 .login .forgot { justify-self: end; margin-top: -6px; color: #cfdaf8; font-size: 14px; }
-.login .code { font-size: 28px; letter-spacing: 0.4em; text-align: center; padding-left: 0.4em; }
+.login .field { display: grid; gap: 8px; }
+.login .field label { font-weight: 600; }
+/* Six-digit code: one real input under two groups of three boxes (input-otp). */
+.otp { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.otp:has(input:disabled) { opacity: 0.6; }
+.otp-group { display: flex; }
+.otp-slot { position: relative; display: grid; place-items: center; width: 48px; height: 58px; border: 1px solid #ffffff40; border-left-width: 0; background: #ffffff0f; color: #fff; font-size: 26px; font-weight: 600; transition: border-color 120ms ease-out, box-shadow 120ms ease-out; }
+.otp-slot:first-child { border-left-width: 1px; border-radius: 10px 0 0 10px; }
+.otp-slot:last-child { border-radius: 0 10px 10px 0; }
+.otp-slot.filled { background: #ffffff1a; }
+.otp-slot.active { z-index: 1; border-color: #ff5b95; box-shadow: 0 0 0 1px #ff5b95, 0 0 0 4px #ff5b9533; }
+.otp.invalid .otp-slot { border-color: #ff5b95; }
+.otp-sep { width: 10px; height: 2px; border-radius: 1px; background: #ffffff60; }
+.otp-caret { position: absolute; width: 2px; height: 26px; background: #fff; animation: otp-blink 1s steps(2, start) infinite; }
+@keyframes otp-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .otp-caret { animation: none; } }
+@media (max-width: 360px) { .otp-slot { width: 42px; height: 52px; font-size: 22px; } .otp { gap: 6px; } }
 .rules { display: grid; gap: 2px; margin: -4px 0 0; padding: 0; list-style: none; color: #cfdaf8; font-size: 14px; }
 .rules li { display: flex; align-items: center; gap: 8px; border: 0; padding: 0; }
 .rules li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
