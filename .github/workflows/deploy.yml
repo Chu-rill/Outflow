@@ -1,0 +1,48 @@
+name: CI/CD
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://x:x@localhost:5432/x # placeholder
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: self-hosted
+    concurrency: deploy-outflow
+    steps:
+      - name: Get the new code
+        run: |
+          cd /opt/stacks/outflow
+          git fetch origin main
+          git reset --hard "$GITHUB_SHA"
+
+      - name: Back up the database
+        run: |
+          mkdir -p ~/backups
+          cd /opt/stacks/infra
+          docker compose exec -T postgres pg_dump -U outflow outflow > ~/backups/outflow-$(date +%F-%H%M).sql
+
+      - name: Migrate and restart
+        run: |
+          cd /opt/stacks/outflow
+          docker compose run --rm --build server npx prisma migrate deploy
+          docker compose up -d --build
+          docker image prune -f
