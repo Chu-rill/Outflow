@@ -252,7 +252,7 @@ function trends(v: MonthView, all: Tx[], months: Map<string, Tx[]>): Insight[] {
     out.push({
       id: `trend-${category}`, kind: 'trend', source: 'rules',
       text: `${category} has averaged ${dollars(a)} a month over the last 6 months, ${change > 0 ? 'up' : 'down'} from ${dollars(b)}.`,
-      evidence: `${Math.round((Math.abs(change) / b) * 100)}% ${change > 0 ? 'higher' : 'lower'} than the 6 months before · ${dollars(Math.abs(change) * 12)} a year`,
+      evidence: `${Math.round((Math.abs(change) / b) * 100)}% ${change > 0 ? 'higher' : 'lower'} than the 6 months before · ${dollars(Math.abs(change) * 12)} ${change > 0 ? 'more' : 'less'} a year`,
       target: { category },
       effect: Math.abs(change) * 12,
       history: past.map((m) => ({ month: m, cents: sumFor(m, category) })),

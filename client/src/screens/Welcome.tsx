@@ -1,92 +1,59 @@
-import { useMemo } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { InsightNote } from '../components/InsightNote';
-import type { Tx } from '../lib/api';
-import type { Insight } from '../lib/insights';
-import { daysIn, monthView, shiftMonth, today, type MonthView } from '../lib/summary';
+import { dollars } from '../lib/insights';
+import { money } from '../lib/summary';
 import { Home } from './Home';
+import { buildExample, type Example } from './welcomeExample';
 
 type Props = { onSignIn: () => void; onSignUp: () => void };
 
-/** The example always shows day 27, so the chart and sentence look the same on any day the page is opened. */
-const EXAMPLE_DAY = 27;
+const REPO = 'https://github.com/Chu-rill/Outflow';
 
-/** A made-up month, so the real header and chart can show themselves before anyone signs in. */
-function exampleMonth(): MonthView {
-  const month = today().slice(0, 7);
-  const previous = shiftMonth(month, -1);
-  const txs: Tx[] = [];
-  let n = 0;
-  const add = (date: string, cents: number) =>
-    txs.push({ id: `example-${n++}`, date, merchant: 'Example', amountCents: cents, card: null, source: 'MANUAL', pending: false, category: 'Other', note: null });
-  const fill = (m: string, days: number, scale: number) => {
-    for (let d = 1; d <= days; d++) {
-      const date = `${m}-${String(d).padStart(2, '0')}`;
-      // A weekly grocery run, small purchases most days, and one bigger purchase mid-month.
-      if (d % 7 === 3) add(date, Math.round(11_800 * scale));
-      if (d % 3 !== 0) add(date, Math.round((1_400 + ((d * 37) % 23) * 160) * scale));
-      if (d === 11) add(date, Math.round(24_000 * scale));
-    }
+/**
+ * A link to #signin or #signup. A plain click switches in place (and scrolls to the top); a modified
+ * click opens it in a new tab like any link, and it can be long-pressed or copied.
+ */
+function HashLink({ to, go, className, children }: { to: '#signin' | '#signup'; go: () => void; className?: string; children: ReactNode }) {
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go();
   };
-  fill(previous, daysIn(previous), 1);
-  fill(month, EXAMPLE_DAY, 1.18);
-  const all = txs.sort((a, b) => (a.date < b.date ? 1 : -1));
-  const view = monthView(all, month);
-  const dayOf = (t: Tx) => Number(t.date.slice(8));
-  return { ...view, isCurrent: true, lastDay: EXAMPLE_DAY, previousToDate: view.previousSpending.filter((t) => dayOf(t) <= EXAMPLE_DAY) };
+  return <a href={to} className={className} onClick={onClick}>{children}</a>;
 }
 
-const ROWS = [
-  { id: 'tap', merchant: 'Tim Hortons', detail: 'Eating out · Neo Mastercard', amount: '$5.40',
-    text: 'Logged from an Apple Pay tap, seconds after paying.', small: 'The bank reported it too. Outflow kept one.' },
-  { id: 'alert', merchant: 'Amazon', detail: 'Shopping · Neo Mastercard', amount: '$42.18',
-    text: 'An online order, read from the bank’s purchase alert.', small: 'No tap needed.' },
-  { id: 'shop', merchant: 'Best Buy', detail: 'Shopping · Neo Mastercard', amount: '$649.99',
-    text: 'Shopping is about 9× its usual this month.', small: 'Most of it is one purchase.' },
-  { id: 'subs', merchant: 'Netflix', detail: 'Subscriptions · Neo Mastercard', amount: '$18.99',
-    text: 'Two subscriptions repeat every month.', small: '$39 a month, $468 a year.' },
-  { id: 'csv', merchant: 'Loblaws', detail: 'Groceries · TD Visa', amount: '$84.12',
-    text: 'Imported from a bank statement.', small: 'Filed under Groceries by merchant, without typing.' },
-  { id: 'cash', merchant: 'Farmers’ market', detail: 'Groceries · Cash', amount: '$23.00',
-    text: 'Cash, typed in a few taps.', small: 'Everything else arrives on its own.' },
-];
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 
-const NOTES: Insight[] = [
-  {
-    id: 'example-trend', kind: 'trend', source: 'rules',
-    text: 'Groceries has averaged $909 a month over the last 6 months, up from $668.',
-    evidence: '36% higher than the 6 months before · $2,900 a year',
-    effect: 0,
-    history: [612, 640, 598, 702, 655, 701, 880, 930, 905, 890, 912, 935].map((c, i) => ({ month: shiftMonth(today().slice(0, 7), i - 12), cents: c * 100 })),
-  },
-  {
-    id: 'example-habit', kind: 'suggestion', source: 'rules',
-    text: 'Tim Hortons: 14 visits this month, about $118 a month. Going half as often would save about $709 a year.',
-    evidence: '$1,419 a year at this pace · $7 a visit on average',
-    effect: 0,
-  },
-  {
-    id: 'example-claude', kind: 'suggestion', source: 'claude',
-    text: 'Eating out rose about $180 a month since the summer, mostly weekday lunches. Bringing lunch two days a week could save around $1,000 a year.',
-    evidence: 'Advice from Claude, pasted back in',
-    effect: 0,
-  },
-];
+/** What each ledger row says about how its purchase got here, or what the rules noticed. */
+function ledger(ex: Example) {
+  const { rows, shopping, subscriptions } = ex;
+  return [
+    { tx: rows.tap, text: 'Logged from an Apple Pay tap, seconds after paying.', small: 'The bank reported it too. Outflow kept one.' },
+    { tx: rows.alert, text: 'An online order, read from the bank’s purchase alert.', small: 'No tap needed. Needs iOS 27 or later. Alerts it can’t read wait in Settings › Messages to check.' },
+    { tx: rows.csv, text: 'Imported from a bank statement.', small: 'Filed under Groceries by merchant, without typing.' },
+    { tx: rows.cash, text: 'Cash, typed in a few taps.', small: 'Everything else arrives on its own.' },
+    { tx: rows.shop, text: 'This purchase is behind the Shopping note above.', small: `${money(shopping.share)} of the month’s ${money(shopping.total)}.` },
+    { tx: rows.subs, text: `${COUNT[subscriptions.count] ?? subscriptions.count} subscriptions repeat every month.`, small: `${dollars(subscriptions.monthly)} a month, ${dollars(subscriptions.monthly * 12)} a year.` },
+  ].sort((a, b) => (a.tx.date < b.tx.date ? 1 : -1));
+}
+
+/** "Dec 27": the day a ledger row happened, as a statement prints it. */
+const shortDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+};
 
 const STEPS = [
-  ['Create an account', 'Email and password, or Google.'],
-  ['Connect your iPhone', 'Settings › Connect phone gives you the token and the Shortcut steps.'],
+  ['Create account', 'Email and password, or Google.'],
+  ['Connect your iPhone', 'Settings › Connect phone gives you a token and four Shortcuts actions to add. One automation covers every card in Wallet.'],
   ['Add Outflow to your Home Screen', 'In Safari, Share › Add to Home Screen. It opens full screen, like an app.'],
-  ['Import a CSV for history', 'Optional. Your notes get sharper with a few months behind them.'],
+  ['Import a CSV for history', 'Optional. Download a statement as CSV from your bank’s website. Your notes get sharper with a few months behind them.'],
 ] as const;
 
 export function Welcome({ onSignIn, onSignUp }: Props) {
-  const view = useMemo(exampleMonth, []);
-  const buttons = (
-    <div className="actions">
-      <button className="btn" onClick={onSignUp}>Create account</button>
-      <button className="btn ghost" onClick={onSignIn}>Sign in</button>
-    </div>
-  );
+  const example = useMemo(buildExample, []);
+  const rows = ledger(example);
+  const note = example.lead;
 
   return (
     <div className="welcome">
@@ -95,19 +62,28 @@ export function Welcome({ onSignIn, onSignUp }: Props) {
           <div className="w-top">
             <span className="w-mark">Outflow</span>
             <div className="w-nav">
-              <button className="btn ghost" onClick={onSignIn}>Sign in</button>
+              <HashLink to="#signin" go={onSignIn} className="btn ghost">Sign in</HashLink>
             </div>
           </div>
           <div className="w-hero">
             <div>
               <h1>A spending record that writes its own notes.</h1>
               <p className="w-lead">Every card in one ledger, logged as you tap, with plain sentences on what changed and what to try.</p>
-              {buttons}
+              <p className="w-req">Automatic logging needs an iPhone. CSV imports and typed entries work anywhere.</p>
+              <div className="actions">
+                <HashLink to="#signup" go={onSignUp} className="btn">Create account</HashLink>
+              </div>
+              <p className="w-credit">Built by <a href="https://github.com/Chu-rill">Chu-rill</a> · <a href={REPO}>Source on GitHub</a></p>
             </div>
             <figure className="w-demo">
-              <Home.Hero view={view} />
-              <figcaption>Sample figures</figcaption>
-              <p className="w-axis-note">Sample month, shown on day 27</p>
+              <figcaption>An example month</figcaption>
+              <Home.Hero view={example.view} />
+              {note && (
+                <p className="w-margin w-today">
+                  {note.text}
+                  <small className="num-run">{note.evidence}</small>
+                </p>
+              )}
             </figure>
           </div>
         </div>
@@ -116,13 +92,13 @@ export function Welcome({ onSignIn, onSignUp }: Props) {
       <main className="page">
         <section className="w-statement" aria-labelledby="w-statement-title">
           <h2 id="w-statement-title">This month, annotated</h2>
-          <p className="muted w-example">Sample month: example figures.</p>
+          <p className="muted w-example">Same example month</p>
           <ol className="w-ledger">
-            {ROWS.map((r) => (
-              <li key={r.id}>
+            {rows.map((r) => (
+              <li key={r.tx.id}>
                 <div className="tx">
-                  <span className="grow"><b>{r.merchant}</b><span className="muted">{r.detail}</span></span>
-                  <span className="num">{r.amount}</span>
+                  <span className="grow"><b>{r.tx.merchant}</b><span className="muted">{shortDay(r.tx.date)} · {r.tx.category} · {r.tx.card?.name ?? 'Cash'}</span></span>
+                  <span className="num">{money(r.tx.amountCents)}</span>
                 </div>
                 <p className="w-margin">
                   {r.text}
@@ -136,38 +112,46 @@ export function Welcome({ onSignIn, onSignUp }: Props) {
         <div className="cols w-cols">
           <section aria-labelledby="w-notes-title">
             <h2 id="w-notes-title">Notes worth reading</h2>
-            <p className="muted w-example">Sample notes: example figures.</p>
-            {NOTES.map((n) => <InsightNote key={n.id} insight={n} onOpen={() => {}} />)}
+            <p className="muted w-example">Same example month</p>
+            {example.notes.map((n) => <InsightNote key={n.id} insight={n} onOpen={() => {}} />)}
             <p className="w-aside">Pace, unusual months, habits and trends are worked out on your phone. For more, copy a summary into Claude and paste the advice back.</p>
           </section>
 
-          <div className="w-stack">
           <section aria-labelledby="w-private-title">
             <h2 id="w-private-title">Private by construction</h2>
             <dl className="w-list">
-              <div><dt>Your server</dt><dd>Purchases are stored in your own database, not a bank-data company’s.</dd></div>
+              <div><dt>On this copy</dt><dd>Your purchases are stored on the developer’s server, where the developer can see them, never with a bank-data company. Deleting your account deletes every purchase in it.</dd></div>
               <div><dt>No bank login</dt><dd>Outflow never asks for your banking password. Your phone sends what it sees.</dd></div>
               <div><dt>Nothing sent without you</dt><dd>Claude only sees the summary you choose to copy. It has no names, card numbers or reference codes.</dd></div>
+              <div><dt>Or run your own</dt><dd>For data only you can see, run Outflow on your own server with Docker and Postgres. The code is on GitHub. <a href={`${REPO}#deploy`}>How to deploy it</a></dd></div>
             </dl>
           </section>
 
-          <section aria-labelledby="w-setup-title">
-            <h2 id="w-setup-title">Set up in four steps</h2>
-            <ol className="w-steps">
-              {STEPS.map(([title, text]) => (
-                <li key={title}><b>{title}</b><span className="muted">{text}</span></li>
-              ))}
-            </ol>
-          </section>
-          </div>
         </div>
+
+        <section className="w-setup" aria-labelledby="w-setup-title">
+          <h2 id="w-setup-title">Set up in four steps</h2>
+          <ol className="w-steps">
+            {STEPS.map(([title, text], i) => (
+              <li key={title}>
+                <b>{i === 0 ? <HashLink to="#signup" go={onSignUp} className="w-step-link">{title}</HashLink> : title}</b>
+                <span className="muted">{text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
 
       <footer className="w-band w-close">
         <div className="page">
           <h2>See where it goes, without typing it in.</h2>
-          {buttons}
-          <p className="w-fine">Outflow · Figures on this page are examples.</p>
+          <div className="actions">
+            <HashLink to="#signup" go={onSignUp} className="btn">Create account</HashLink>
+            <HashLink to="#signin" go={onSignIn} className="btn ghost">Sign in</HashLink>
+          </div>
+          <p className="w-fine">
+            <a href={REPO}>Source on GitHub</a> · <a href={`${REPO}#deploy`}>Self-hosting guide</a> · Built by <a href="https://github.com/Chu-rill">Chu-rill</a> with React, NestJS and Postgres
+          </p>
         </div>
       </footer>
     </div>

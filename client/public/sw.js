@@ -4,7 +4,6 @@ const SHELL = 'outflow-shell-v1';
 const ASSETS = 'outflow-assets-v1';
 const KEEP = [SHELL, ASSETS];
 const PRECACHE = ['/', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 /** Old hashed builds pile up in the asset cache; keep it to a sensible size. */
 const MAX_ASSETS = 60;
 
@@ -42,27 +41,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Built files have a hash in their name, so a saved copy is always right.
+  // Built files (fonts included) have a hash in their name, so a saved copy is always right.
   if (sameOrigin && (url.pathname.startsWith('/assets/') || PRECACHE.includes(url.pathname))) {
     event.respondWith(cacheFirst(request));
     return;
-  }
-
-  // Fonts: use the saved copy at once and refresh it in the background.
-  if (FONT_HOSTS.includes(url.hostname)) {
-    event.respondWith(
-      caches.open(ASSETS).then((cache) =>
-        cache.match(request).then((saved) => {
-          const fresh = fetch(request)
-            .then((response) => {
-              if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
-              return response;
-            })
-            .catch(() => saved);
-          return saved || fresh;
-        }),
-      ),
-    );
   }
 });
 

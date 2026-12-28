@@ -6,6 +6,9 @@ import { monthName } from '../lib/summary';
 export function InsightNote({ insight, onOpen }: { insight: Insight; onOpen: (insight: Insight) => void }) {
   const { text, evidence, history, target } = insight;
   const max = history ? Math.max(1, ...history.map((h) => h.cents)) : 1;
+  // Name the year on both ends when the strip crosses one, so "Dec … Nov" doesn't read backwards.
+  const spansYears = !!history && history[0].month.slice(0, 4) !== history.at(-1)!.month.slice(0, 4);
+  const axisLabel = (month: string) => `${monthName(month, 'short')}${spansYears ? ` ${month.slice(0, 4)}` : ''}`;
   const body = (
     <>
       <span className="say">{text}</span>
@@ -16,8 +19,8 @@ export function InsightNote({ insight, onOpen }: { insight: Insight; onOpen: (in
             {history.map((h) => <i key={h.month} style={{ height: `${Math.max(4, (h.cents / max) * 100)}%` }} />)}
           </span>
           <span className="hist-axis muted" aria-hidden="true">
-            <span>{monthName(history[0].month, 'short')}</span>
-            <span>{monthName(history.at(-1)!.month, 'short')}</span>
+            <span>{axisLabel(history[0].month)}</span>
+            <span>{axisLabel(history.at(-1)!.month)}</span>
           </span>
         </span>
       )}
