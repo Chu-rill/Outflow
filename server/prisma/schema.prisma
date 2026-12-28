@@ -23,6 +23,7 @@ model User {
   transactions Transaction[]
   categories   MerchantCategory[]
   notices      Notice[]
+  advice       Advice[]
 }
 
 /// Better Auth: one row per signed-in browser.
@@ -170,4 +171,16 @@ model Notice {
   receivedAt DateTime
 
   @@unique([userId, hash])
+}
+
+/// Advice the owner got from Claude for one month and pasted back in. Claude never sees the database: the owner copies a summary out and pastes the reply in.
+model Advice {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The month it is about, as YYYY-MM.
+  month     String
+  text      String
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@id([userId, month])
 }

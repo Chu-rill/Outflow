@@ -1,25 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TransactionDialog } from "./components/TransactionDialog";
 import { api, ApiError, type Card, type Tx } from "./lib/api";
+import { insights as findInsights, lead, type Insight } from "./lib/insights";
 import { authClient, takeRedirectError } from "./lib/auth-client";
-import { monthName, monthView, shiftMonth, today } from "./lib/summary";
+import { merchantKey, monthName, monthView, shiftMonth, today } from "./lib/summary";
 import { Activity, type Filters } from "./screens/Activity";
 import { Cards } from "./screens/Cards";
 import { Home } from "./screens/Home";
 import { Settings } from "./screens/Settings";
 import { SignIn } from "./screens/SignIn";
-import { Summary } from "./screens/Summary";
+import { Welcome } from "./screens/Welcome";
+import { Insights } from "./screens/Insights";
 
 const TABS = [
   ["Home", "M4 11l8-7 8 7v9H4zM10 20v-6h4v6"],
   ["Activity", "M4 6h16M4 12h16M4 18h10"],
-  ["Summary", "M5 20v-8M12 20V4M19 20v-5"],
+  ["Insights", "M5 20v-8M12 20V4M19 20v-5"],
   ["Cards", "M3 6h18v12H3zM3 10h18"],
   ["Settings", "M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const NO_FILTERS: Filters = { category: "", cardId: "" };
+const OFFLINE = "You're offline. Outflow will load your purchases once you're connected.";
+/** Says "offline" when the phone has no connection, rather than blaming the server. */
+const unreachable = (message: string) => (navigator.onLine ? message : OFFLINE);
+
+/** Runs `retry` as soon as the phone is back online. */
+function useRetryOnline(retry: () => void) {
+  useEffect(() => {
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [retry]);
+}
+
+const NO_FILTERS: Filters = { category: "", cardId: "", search: "" };
 // Read once, before anything renders, because reading it clears it from the address.
 const redirectError = takeRedirectError();
 
@@ -27,6 +41,12 @@ export function App() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   // An error from connecting Google in Settings comes back to someone still signed in. Any other one belongs on the sign-in screen.
   const sawSignIn = useRef(false);
+  // Better Auth reports isPending again on every re-check while signed out: right after sign-up, and whenever the tab
+  // regains focus, such as coming back from the email app with a code. Swapping the screen for "Loading…" then would
+  // unmount the sign-in form and lose the code step, so the loading and error screens are for the first check only.
+  const settled = useRef(false);
+  if (session || (!isPending && !error)) settled.current = true;
+  useRetryOnline(refetch);
   if (session)
     return (
       <SignedIn
@@ -36,23 +56,45 @@ export function App() {
         onSignedOut={refetch}
       />
     );
-  if (isPending)
+  if (isPending && !settled.current)
     return (
       <main className="page">
         <p>Loading…</p>
       </main>
     );
-  if (error)
+  if (error && !settled.current)
     return (
       <main className="page">
-        <p>Could not reach the server.</p>
+        <p>{unreachable("Could not reach the server.")}</p>
         <button className="btn" onClick={() => refetch()}>
           Try again
         </button>
       </main>
     );
   sawSignIn.current = true;
-  return <SignIn redirectError={redirectError} />;
+  return <SignedOut redirectError={redirectError} />;
+}
+
+type Entry = "welcome" | "signin" | "signup";
+const entryFromHash = (): Entry =>
+  location.hash === "#signin" ? "signin" : location.hash === "#signup" ? "signup" : "welcome";
+
+/** The welcome page, then sign-in or sign-up. The address hash keeps the back button and links working. */
+function SignedOut({ redirectError }: { redirectError: string }) {
+  // A failed Google sign-in comes back here and belongs on the sign-in form.
+  const [entry, setEntry] = useState<Entry>(() => (redirectError ? "signin" : entryFromHash()));
+  useEffect(() => {
+    const onHash = () => setEntry(entryFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const go = (next: Entry) => {
+    location.hash = next === "welcome" ? "" : next;
+    setEntry(next);
+    window.scrollTo(0, 0);
+  };
+  if (entry === "welcome") return <Welcome onSignIn={() => go("signin")} onSignUp={() => go("signup")} />;
+  return <SignIn key={entry} redirectError={redirectError} startNew={entry === "signup"} onBack={() => go("welcome")} />;
 }
 
 type SignedInProps = {
@@ -87,6 +129,7 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
     }
   }, [onSignedOut]);
 
+  useRetryOnline(reload);
   useEffect(() => {
     reload();
     // New purchases arrive while the app is in the background, so refresh when it comes back.
@@ -98,7 +141,7 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
   if (!data) {
     return (
       <main className="page">
-        <p>{error || "Loading…"}</p>
+        <p>{error ? unreachable(error) : "Loading…"}</p>
         {error && (
           <button className="btn" onClick={reload}>
             Try again
@@ -112,11 +155,20 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
   const thisMonth = today().slice(0, 7);
   const firstMonth = transactions.at(-1)?.date.slice(0, 7) ?? thisMonth;
   const view = monthView(transactions, month);
+  const found = findInsights(view, transactions);
   const openTx = transactions.find((t) => t.id === open);
   const go = (next: Tab, nextFilters = NO_FILTERS) => {
     setFilters(nextFilters);
     setTab(next);
     window.scrollTo(0, 0);
+  };
+  /** Opens what an insight is about: a purchase, or Activity filtered to it. With no target, finds it on Insights. */
+  const openInsight = (insight: Insight) => {
+    const { category = "", merchant = "", txId } = insight.target ?? {};
+    if (txId) return setOpen(txId);
+    if (category || merchant) return go("Activity", { ...NO_FILTERS, category, search: merchant && merchantKey(merchant) });
+    go("Insights");
+    requestAnimationFrame(() => document.getElementById(insight.id)?.scrollIntoView({ block: "center" }));
   };
 
   return (
@@ -142,7 +194,7 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
               ›
             </button>
           </div>
-          {tab === "Home" && <Home.Hero view={view} />}
+          {tab === "Home" && <Home.Hero view={view} all={transactions} />}
         </div>
       </header>
       <main className="page">
@@ -155,6 +207,8 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
           <Home
             view={view}
             empty={!transactions.length}
+            lead={lead(found)}
+            onLead={(insight) => openInsight({ ...insight, target: undefined })}
             onOpen={setOpen}
             onAdd={() => setOpen("new")}
             onImport={() => go("Cards")}
@@ -166,14 +220,21 @@ function SignedIn({ user, redirectError, onSignedOut }: SignedInProps) {
         {tab === "Activity" && (
           <Activity
             view={view}
+            all={transactions}
             cards={cards}
             filters={filters}
             onFilters={setFilters}
             onOpen={setOpen}
           />
         )}
-        {tab === "Summary" && (
-          <Summary view={view} all={transactions} onOpen={setOpen} />
+        {tab === "Insights" && (
+          <Insights
+            view={view}
+            all={transactions}
+            insights={found}
+            onOpen={setOpen}
+            onInsight={openInsight}
+          />
         )}
         {tab === "Cards" && (
           <Cards

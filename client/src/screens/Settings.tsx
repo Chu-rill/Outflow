@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PasswordInput } from '../components/PasswordInput';
 import { useTask } from '../components/useTask';
 import { api, type Notice, type Phone } from '../lib/api';
 import { authClient, check } from '../lib/auth-client';
@@ -131,7 +132,7 @@ function Account({ user, redirectError, onSignedOut }: Props) {
         }}>
           <p>This permanently deletes your account and every transaction in it.</p>
           {hasPassword
-            ? <label>Password<input id="delete-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+            ? <label>Password<PasswordInput id="delete-password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
             : <p className="muted">If you signed in more than a day ago, sign out and back in first.</p>}
           <button className="btn" disabled={busy}>Delete everything</button>
         </form>

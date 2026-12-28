@@ -42,6 +42,7 @@ export type ImportResult = {
   confirmed: number;
   skipped: number;
 };
+export type Advice = { text: string | null; updatedAt: string | null };
 export type Settings = { google: boolean; inviteRequired: boolean };
 
 export class ApiError extends Error {
@@ -113,4 +114,9 @@ export const api = {
 
   notices: () => call<Notice[]>("GET", "/notices"),
   dismissNotice: (id: string) => call<void>("DELETE", `/notices/${id}`),
+
+  advice: (month: string) => call<Advice>("GET", `/advice/${month}`),
+  saveAdvice: (month: string, text: string) =>
+    call<Advice>("PUT", `/advice/${month}`, { text }),
+  deleteAdvice: (month: string) => call<void>("DELETE", `/advice/${month}`),
 };

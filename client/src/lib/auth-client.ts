@@ -1,13 +1,35 @@
+import { emailOTPClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 // No address needed: /api is on the same domain as this page, through Vite in development and Vercel in production.
-export const authClient = createAuthClient();
+export const authClient = createAuthClient({ plugins: [emailOTPClient()] });
+
+/** Better Auth's error codes, in this app's words. Anything else shows the server's own message. */
+const MESSAGES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: 'That email and password don’t match an account.',
+  USER_ALREADY_EXISTS: 'There’s already an account with that email. Sign in instead.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'There’s already an account with that email. Sign in instead.',
+  INVALID_OTP: 'That code isn’t right. Check the email and try again.',
+  OTP_EXPIRED: 'That code has expired. Send a new one.',
+  TOO_MANY_ATTEMPTS: 'Too many wrong codes. Send a new one.',
+  PASSWORD_TOO_SHORT: 'Use at least 12 characters for your password.',
+  PASSWORD_TOO_LONG: 'Use at most 128 characters for your password.',
+  INVALID_EMAIL: 'Enter a valid email address.',
+};
+
+/** An error from Better Auth, keeping its code so a screen can react to it (EMAIL_NOT_VERIFIED, say). */
+export class AuthError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
 
 /** Better Auth returns errors instead of throwing them. This turns one into a normal error. */
-export function check(result: { error: { message?: string; status?: number } | null }) {
+export function check(result: { error: { message?: string; status?: number; code?: string } | null }) {
   if (!result.error) return;
-  if (result.error.status === 429) throw new Error('Too many attempts. Wait a minute and try again.');
-  throw new Error(result.error.message || 'Something went wrong. Try again.');
+  const { code, status, message } = result.error;
+  if (status === 429) throw new AuthError('Too many attempts. Wait a minute and try again.', code);
+  throw new AuthError((code && MESSAGES[code]) || message || 'Something went wrong. Try again.', code);
 }
 
 const REDIRECT_ERRORS: Record<string, string> = {
