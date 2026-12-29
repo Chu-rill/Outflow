@@ -1,3 +1,5 @@
+import { API_BASE } from "./config";
+
 export type Card = {
   id: string;
   name: string;
@@ -61,7 +63,7 @@ async function call<T>(
 ): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}${path}`, {
       method,
       headers:
         body === undefined ? undefined : { "Content-Type": "application/json" },

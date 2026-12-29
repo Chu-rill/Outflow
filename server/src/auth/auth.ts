@@ -2,7 +2,7 @@ import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { betterAuth } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { emailOTP } from 'better-auth/plugins';
-import { env, googleEnabled } from '../config/env.js';
+import { clientOrigins, env, googleEnabled } from '../config/env.js';
 import { prisma } from '../database/prisma.service.js';
 import { checkPassword, hashPassword } from '../utils/passwords.js';
 import { CODE_MINUTES, sendCode } from './mailer.js';
@@ -13,6 +13,7 @@ const DAY = 86_400;
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   basePath: '/api/auth',
+  trustedOrigins: clientOrigins,
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, { provider: 'postgresql' }),
   advanced: { database: { generateId: () => crypto.randomUUID() } },

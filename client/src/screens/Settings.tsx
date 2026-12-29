@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PasswordInput } from '../components/PasswordInput';
 import { useTask } from '../components/useTask';
 import { api, type Notice, type Phone } from '../lib/api';
+import { API_BASE } from '../lib/config';
 import { authClient, check } from '../lib/auth-client';
 import { nameSchema, parse } from '../lib/schemas';
 
@@ -53,7 +54,7 @@ function TokenSteps({ token, onDone }: { token: string; onDone: () => void }) {
     <div className="panel">
       <p><b>Copy this now. It won't be shown again.</b></p>
       <CopyField label="Authorization header" value={`Bearer ${token}`} />
-      <CopyField label="Address" value={`${location.origin}/api/ingest/wallet`} />
+      <CopyField label="Address" value={`${location.origin}${API_BASE}/ingest/wallet`} />
       <ol>
         <li>In Shortcuts, open Automation and add Transaction (or Wallet). Select all your cards and Run Immediately.</li>
         <li>Add Format Date: Current Date, ISO 8601, with Include Time on.</li>

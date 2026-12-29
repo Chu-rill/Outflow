@@ -19,6 +19,13 @@ const schema = z
     DATABASE_URL: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32, 'Must be at least 32 characters. Generate one with: openssl rand -hex 32'),
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+    // Comma-separated sites allowed to call this server from a browser (CORS) and sign in (Better Auth).
+    // BETTER_AUTH_URL is always allowed as well.
+    CLIENT_ORIGINS: z
+      .string()
+      .default('https://outflow-lyart.vercel.app,http://localhost:5173')
+      .transform((list) => list.split(',').map((origin) => origin.trim().replace(/\/+$/, '')).filter(Boolean))
+      .pipe(z.array(z.url({ protocol: /^https?$/ }))),
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
     INVITE_CODE: optional.refine((code) => !code || code.length >= 12, 'Must be at least 12 characters, or blank'),
@@ -37,4 +44,6 @@ const result = schema.safeParse(process.env);
 if (!result.success) throw new Error(`Check your .env file (see .env.example):\n${z.prettifyError(result.error)}`);
 
 export const env = result.data;
+/** Every browser origin allowed to call the API and sign in. */
+export const clientOrigins = [...new Set([env.BETTER_AUTH_URL.replace(/\/+$/, ''), ...env.CLIENT_ORIGINS])];
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID);
