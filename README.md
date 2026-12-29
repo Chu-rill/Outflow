@@ -99,8 +99,11 @@ docker compose --profile deploy up -d --build
 
 It listens on `127.0.0.1:3000` only. Point your reverse proxy or tunnel at that, over HTTPS.
 
-**Client on Vercel.** Set the root directory to `client/` and put your server's address in `client/vercel.json`.
-Vercel then forwards `/api`, so cookies stay on one domain and no CORS setup is needed.
+**Client.** The server's address lives in one place: `API_URL` in `client/.env`, with no `VITE_` prefix so it never reaches the browser (copy `client/.env.example`).
+The app calls `/api` on its own domain and that gets forwarded to `API_URL`: by Vite in development and by
+`client/middleware.ts` on Vercel, so cookies stay on one domain and no CORS setup is needed.
+
+**Client on Vercel.** Set the root directory to `client/` and add `API_URL` under Project Settings > Environment Variables.
 
 **On your iPhone.** Open the site in Safari, tap Share, then Add to Home Screen.
 

@@ -1,8 +1,9 @@
 import { emailOTPClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
+import { API_BASE } from './config';
 
-// No address needed: /api is on the same domain as this page, through Vite in development and Vercel in production.
-export const authClient = createAuthClient({ plugins: [emailOTPClient()] });
+// Same domain as this page: /api is forwarded to API_URL by Vite in development and Vercel in production.
+export const authClient = createAuthClient({ basePath: `${API_BASE}/auth`, plugins: [emailOTPClient()] });
 
 /** Better Auth's error codes, in this app's words. Anything else shows the server's own message. */
 const MESSAGES: Record<string, string> = {
